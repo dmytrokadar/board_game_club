@@ -1,0 +1,11 @@
+-keep class cz.cvut.fel.dcgi.pan.boardgameclub.account.UserProfile { *; }
+-keep class cz.cvut.fel.dcgi.pan.boardgameclub.clubs.Club { *; }
+-keep class cz.cvut.fel.dcgi.pan.boardgameclub.clubs.ClubTable { *; }
+-keep class cz.cvut.fel.dcgi.pan.boardgameclub.games.Game { *; }
+-keep class cz.cvut.fel.dcgi.pan.boardgameclub.games.Loan { *; }
+-keep class cz.cvut.fel.dcgi.pan.boardgameclub.events.ClubEvent { *; }
+-keep class cz.cvut.fel.dcgi.pan.boardgameclub.reservations.Reservation { *; }
+-keep class cz.cvut.fel.dcgi.pan.boardgameclub.market.Listing { *; }
+-keep class cz.cvut.fel.dcgi.pan.boardgameclub.market.PurchaseRequest { *; }
+-keep class cz.cvut.fel.dcgi.pan.boardgameclub.news.News { *; }
+-keep class cz.cvut.fel.dcgi.pan.boardgameclub.news.AppNotification { *; }

@@ -1,0 +1,180 @@
+package cz.cvut.fel.dcgi.pan.boardgameclub
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Casino
+import androidx.compose.material.icons.outlined.EmojiEvents
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Storefront
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.google.firebase.FirebaseApp
+import cz.cvut.fel.dcgi.pan.boardgameclub.account.AccountScreen
+import cz.cvut.fel.dcgi.pan.boardgameclub.auth.AuthState
+import cz.cvut.fel.dcgi.pan.boardgameclub.auth.AuthViewModel
+import cz.cvut.fel.dcgi.pan.boardgameclub.auth.LoginScreen
+import cz.cvut.fel.dcgi.pan.boardgameclub.games.GameDetailScreen
+import cz.cvut.fel.dcgi.pan.boardgameclub.games.GamesScreen
+import cz.cvut.fel.dcgi.pan.boardgameclub.ui.ClubTopBar
+import cz.cvut.fel.dcgi.pan.boardgameclub.ui.EmptyScreen
+import cz.cvut.fel.dcgi.pan.boardgameclub.ui.EmptyView
+import cz.cvut.fel.dcgi.pan.boardgameclub.ui.LoadingView
+import cz.cvut.fel.dcgi.pan.boardgameclub.ui.theme.ClubTheme
+import org.koin.androidx.compose.koinViewModel
+
+private data class TopLevel(val route: Any, val label: String, val icon: ImageVector)
+
+private val topLevel = listOf(
+    TopLevel(HomeRoute, "Home", Icons.Outlined.Home),
+    TopLevel(MarketRoute, "Market", Icons.Outlined.Storefront),
+    TopLevel(ReserveRoute, "Reserve", Icons.Outlined.CalendarMonth),
+    TopLevel(EventsRoute, "Events", Icons.Outlined.EmojiEvents),
+    TopLevel(GamesRoute, "Games", Icons.Outlined.Casino),
+)
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        val firebaseReady = FirebaseApp.getApps(this).isNotEmpty()
+        setContent {
+            ClubTheme {
+                Surface(Modifier.fillMaxSize()) {
+                    if (firebaseReady) {
+                        ClubRoot()
+                    } else {
+                        EmptyView(
+                            "Firebase is not set up",
+                            "Put google-services.json into the app folder and build again.",
+                            Modifier.safeDrawingPadding(),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ClubRoot(authVm: AuthViewModel = koinViewModel()) {
+    val auth by authVm.authState.collectAsStateWithLifecycle()
+    when (auth) {
+        AuthState.Loading -> LoadingView()
+        AuthState.SignedOut -> LoginScreen(authVm)
+        is AuthState.SignedIn -> ClubNavigation(authVm)
+    }
+}
+
+@Composable
+private fun ClubNavigation(authVm: AuthViewModel) {
+    val navController = rememberNavController()
+    val backStack by navController.currentBackStackEntryAsState()
+    val profile by authVm.profile.collectAsStateWithLifecycle()
+
+    var selected by rememberSaveable { mutableIntStateOf(0) }
+    val current = topLevel.indexOfFirst { backStack?.destination?.hasRoute(it.route::class) == true }
+    SideEffect { if (current >= 0) selected = current }
+
+    val bar = @Composable { back: Boolean ->
+        ClubTopBar(
+            profile = profile,
+            onAccount = { navController.navigate(AccountRoute) { launchSingleTop = true } },
+            onCart = { navController.navigate(CartRoute) { launchSingleTop = true } },
+            onNotifications = { navController.navigate(NotificationsRoute) { launchSingleTop = true } },
+            onBack = if (back) ({ navController.popBackStack() }) else null,
+        )
+    }
+    val tabBar = @Composable { bar(false) }
+    val detailBar = @Composable { bar(true) }
+
+    Column(Modifier.fillMaxSize()) {
+        NavHost(
+            navController,
+            startDestination = HomeRoute,
+            Modifier.weight(1f).consumeWindowInsets(WindowInsets.navigationBars),
+        ) {
+            composable<HomeRoute> { EmptyScreen(tabBar) }
+            composable<MarketRoute> { EmptyScreen(tabBar) }
+            composable<ReserveRoute> { EmptyScreen(tabBar) }
+            composable<EventsRoute> { EmptyScreen(tabBar) }
+            composable<GamesRoute> {
+                GamesScreen(authVm, tabBar, onOpen = { navController.navigate(GameDetailRoute(it)) })
+            }
+
+            composable<GameDetailRoute> {
+                GameDetailScreen(authVm, detailBar, onOpenMap = { navController.navigate(MapRoute(it)) })
+            }
+            composable<EventDetailRoute> { EmptyScreen(detailBar) }
+            composable<ListingDetailRoute> { EmptyScreen(detailBar) }
+            composable<ListingEditRoute> { EmptyScreen(detailBar) }
+            composable<NewsEditRoute> { EmptyScreen(detailBar) }
+            composable<ReservationEditRoute> { EmptyScreen(detailBar) }
+            composable<CartRoute> { EmptyScreen(detailBar) }
+            composable<NotificationsRoute> { EmptyScreen(detailBar) }
+            composable<AccountRoute> {
+                AccountScreen(
+                    authVm,
+                    detailBar,
+                    onAccountDetails = { navController.navigate(AccountDetailsRoute) },
+                    onNotifications = { navController.navigate(NotificationsRoute) },
+                )
+            }
+
+            composable<MapRoute> { EmptyScreen(detailBar) }
+            composable<AccountDetailsRoute> { EmptyScreen(detailBar) }
+        }
+        NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest) {
+            topLevel.forEachIndexed { index, item ->
+                NavigationBarItem(
+                    selected = index == selected,
+                    onClick = {
+                        selected = index
+                        navController.navigate(item.route) {
+                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                    icon = { Icon(item.icon, null) },
+                    label = { Text(item.label) },
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = MaterialTheme.colorScheme.primary,
+                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                        indicatorColor = Color.Transparent,
+                    ),
+                )
+            }
+        }
+    }
+}

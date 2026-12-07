@@ -1,0 +1,107 @@
+package cz.cvut.fel.dcgi.pan.boardgameclub.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.ShoppingCart
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
+import cz.cvut.fel.dcgi.pan.boardgameclub.account.UserProfile
+import cz.cvut.fel.dcgi.pan.boardgameclub.ui.theme.ClubTheme
+
+@Composable
+fun ClubTopBar(
+    profile: UserProfile?,
+    onAccount: () -> Unit,
+    onCart: () -> Unit,
+    onNotifications: () -> Unit,
+    onBack: (() -> Unit)? = null,
+) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.background)
+            .statusBarsPadding()
+            .padding(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (onBack != null) {
+            IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
+        }
+        Row(
+            Modifier
+                .weight(1f)
+                .clip(MaterialTheme.shapes.medium)
+                .clickable(onClickLabel = "Open settings", role = Role.Button, onClick = onAccount)
+                .padding(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Avatar(profile)
+            Column {
+                Text(
+                    "@${profile?.username.orEmpty()}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(profile?.name.orEmpty(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            }
+        }
+        val cartCount = profile?.cartListingIds?.size ?: 0
+        IconButton(onCart) {
+            BadgedBox(badge = { if (cartCount > 0) Badge { Text("$cartCount") } }) {
+                Icon(Icons.Outlined.ShoppingCart, "Cart, $cartCount items")
+            }
+        }
+        IconButton(onNotifications) { Icon(Icons.Outlined.Notifications, "Notifications") }
+    }
+}
+
+@Composable
+private fun Avatar(profile: UserProfile?) {
+    val modifier = Modifier.size(40.dp).clip(CircleShape)
+    if (profile?.avatarUrl.isNullOrBlank()) {
+        Box(modifier.background(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.Center) {
+            Text(
+                profile?.name?.firstOrNull()?.uppercase().orEmpty(),
+                color = MaterialTheme.colorScheme.onPrimary,
+                style = MaterialTheme.typography.titleMedium,
+            )
+        }
+    } else {
+        AsyncImage(profile.avatarUrl, null, modifier, contentScale = ContentScale.Crop)
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun PreviewTopBar() {
+    ClubTheme {
+        ClubTopBar(UserProfile(username = "alex", name = "Alex", cartListingIds = listOf("a", "b")), {}, {}, {}, onBack = {})
+    }
+}

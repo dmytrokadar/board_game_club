@@ -1,0 +1,59 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function admin() {
+      return signedIn() && get(/databases/$(database)/documents/users/$(me())).data.role == "admin";
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create: if me() == uid && !("role" in request.resource.data);
+      allow update: if me() == uid && request.resource.data.get("role", "member") == resource.data.get("role", "member");
+
+      match /notifications/{id} {
+        allow read, update: if me() == uid;
+      }
+    }
+
+    match /clubs/{id} { allow read: if signedIn(); allow write: if admin(); }
+    match /news/{id}  { allow read: if signedIn(); allow write: if admin(); }
+    match /events/{id} {
+      allow read: if signedIn();
+      allow write: if admin();
+      allow update: if signedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["participantIds"]);
+    }
+    match /games/{id} {
+      allow read: if signedIn();
+      allow write: if admin();
+      allow update: if signedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["available"]);
+    }
+
+    match /loans/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.userId == me();
+      allow update, delete: if signedIn() && (resource.data.userId == me() || admin());
+    }
+
+    match /reservations/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.userId == me();
+      allow update, delete: if signedIn() && resource.data.userId == me();
+    }
+
+    match /listings/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.sellerId == me();
+      allow update, delete: if signedIn() && resource.data.sellerId == me();
+    }
+
+    match /purchaseRequests/{id} {
+      allow read: if signedIn() && (resource.data.buyerId == me() || resource.data.sellerId == me());
+      allow create: if signedIn() && request.resource.data.buyerId == me();
+      allow update: if signedIn() && resource.data.sellerId == me();
+    }
+  }
+}

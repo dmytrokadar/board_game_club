@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.BoardGameClub" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/beige</item>
+    </style>
+    <color name="beige">#F2EDE7</color>
+    <color name="club_red">#911D27</color>
+</resources>

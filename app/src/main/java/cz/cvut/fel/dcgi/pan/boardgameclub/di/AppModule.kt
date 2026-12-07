@@ -1,0 +1,42 @@
+package cz.cvut.fel.dcgi.pan.boardgameclub.di
+
+import cz.cvut.fel.dcgi.pan.boardgameclub.account.AccountViewModel
+import cz.cvut.fel.dcgi.pan.boardgameclub.account.FirestoreUserRepository
+import cz.cvut.fel.dcgi.pan.boardgameclub.account.UserRepository
+import cz.cvut.fel.dcgi.pan.boardgameclub.auth.AuthRepository
+import cz.cvut.fel.dcgi.pan.boardgameclub.auth.AuthViewModel
+import cz.cvut.fel.dcgi.pan.boardgameclub.auth.FirebaseAuthRepository
+import cz.cvut.fel.dcgi.pan.boardgameclub.clubs.ClubRepository
+import cz.cvut.fel.dcgi.pan.boardgameclub.clubs.FirestoreClubRepository
+import cz.cvut.fel.dcgi.pan.boardgameclub.data.SeedRepository
+import cz.cvut.fel.dcgi.pan.boardgameclub.events.EventRepository
+import cz.cvut.fel.dcgi.pan.boardgameclub.events.FirestoreEventRepository
+import cz.cvut.fel.dcgi.pan.boardgameclub.games.FirestoreGameRepository
+import cz.cvut.fel.dcgi.pan.boardgameclub.games.GameDetailViewModel
+import cz.cvut.fel.dcgi.pan.boardgameclub.games.GameRepository
+import cz.cvut.fel.dcgi.pan.boardgameclub.games.GamesViewModel
+import cz.cvut.fel.dcgi.pan.boardgameclub.market.FirestoreMarketRepository
+import cz.cvut.fel.dcgi.pan.boardgameclub.market.MarketRepository
+import cz.cvut.fel.dcgi.pan.boardgameclub.news.FirestoreNewsRepository
+import cz.cvut.fel.dcgi.pan.boardgameclub.news.NewsRepository
+import cz.cvut.fel.dcgi.pan.boardgameclub.reservations.FirestoreReservationRepository
+import cz.cvut.fel.dcgi.pan.boardgameclub.reservations.ReservationRepository
+import org.koin.core.module.dsl.viewModel
+import org.koin.dsl.module
+
+val appModule = module {
+    single<UserRepository> { FirestoreUserRepository() }
+    single<AuthRepository> { FirebaseAuthRepository(get()) }
+    single<ClubRepository> { FirestoreClubRepository() }
+    single<GameRepository> { FirestoreGameRepository() }
+    single<EventRepository> { FirestoreEventRepository() }
+    single<ReservationRepository> { FirestoreReservationRepository() }
+    single<MarketRepository> { FirestoreMarketRepository() }
+    single<NewsRepository> { FirestoreNewsRepository() }
+    single { SeedRepository() }
+
+    viewModel { AuthViewModel(get(), get()) }
+    viewModel { AccountViewModel(get()) }
+    viewModel { GamesViewModel(get(), get()) }
+    viewModel { GameDetailViewModel(get(), get(), get(), get()) }
+}

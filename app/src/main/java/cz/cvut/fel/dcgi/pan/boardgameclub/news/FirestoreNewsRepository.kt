@@ -1,0 +1,20 @@
+package cz.cvut.fel.dcgi.pan.boardgameclub.news
+
+import com.google.firebase.Firebase
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Query
+import com.google.firebase.firestore.firestore
+import cz.cvut.fel.dcgi.pan.boardgameclub.data.asFlow
+import kotlinx.coroutines.flow.Flow
+
+class FirestoreNewsRepository(private val firestore: FirebaseFirestore = Firebase.firestore) : NewsRepository {
+    private val news = firestore.collection("news")
+
+    override fun news(): Flow<List<News>> = news.orderBy("createdAt", Query.Direction.DESCENDING).asFlow()
+
+    override fun notifications(uid: String): Flow<List<AppNotification>> = firestore
+        .collection("users").document(uid).collection("notifications")
+        .orderBy("createdAt", Query.Direction.DESCENDING)
+        .limit(50)
+        .asFlow()
+}
