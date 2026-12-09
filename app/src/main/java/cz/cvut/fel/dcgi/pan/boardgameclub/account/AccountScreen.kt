@@ -27,14 +27,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cz.cvut.fel.dcgi.pan.boardgameclub.auth.AuthViewModel
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.ClubCard
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.ScreenTitle
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.SectionTitle
-import cz.cvut.fel.dcgi.pan.boardgameclub.ui.theme.ClubTheme
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
@@ -105,16 +103,4 @@ private fun SettingsRow(title: String, subtitle: String?, icon: ImageVector, onC
             colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
         )
     }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewSettings() {
-    ClubTheme { AccountContent(false, false, SnackbarHostState(), {}, {}, {}, {}, {}) }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewSettingsAdmin() {
-    ClubTheme { AccountContent(true, false, SnackbarHostState(), {}, {}, {}, {}, {}) }
 }
