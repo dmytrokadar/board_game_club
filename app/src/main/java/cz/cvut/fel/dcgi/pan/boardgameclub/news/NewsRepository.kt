@@ -25,4 +25,5 @@ data class AppNotification(
 interface NewsRepository {
     fun news(): Flow<List<News>>
     fun notifications(uid: String): Flow<List<AppNotification>>
+    fun markRead(uid: String, notificationId: String, onDenied: () -> Unit)
 }

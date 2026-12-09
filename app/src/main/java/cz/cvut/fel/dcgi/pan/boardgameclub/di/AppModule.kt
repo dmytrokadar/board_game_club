@@ -19,6 +19,7 @@ import cz.cvut.fel.dcgi.pan.boardgameclub.market.FirestoreMarketRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.market.MarketRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.news.FirestoreNewsRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.news.NewsRepository
+import cz.cvut.fel.dcgi.pan.boardgameclub.news.NotificationsViewModel
 import cz.cvut.fel.dcgi.pan.boardgameclub.reservations.FirestoreReservationRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.reservations.ReservationRepository
 import org.koin.core.module.dsl.viewModel
@@ -39,4 +40,5 @@ val appModule = module {
     viewModel { AccountViewModel(get()) }
     viewModel { GamesViewModel(get(), get()) }
     viewModel { GameDetailViewModel(get(), get(), get(), get()) }
+    viewModel { NotificationsViewModel(get(), get()) }
 }

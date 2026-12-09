@@ -17,4 +17,10 @@ class FirestoreNewsRepository(private val firestore: FirebaseFirestore = Firebas
         .orderBy("createdAt", Query.Direction.DESCENDING)
         .limit(50)
         .asFlow()
+
+    override fun markRead(uid: String, notificationId: String, onDenied: () -> Unit) {
+        firestore.collection("users").document(uid).collection("notifications").document(notificationId)
+            .update("read", true)
+            .addOnFailureListener { onDenied() }
+    }
 }
