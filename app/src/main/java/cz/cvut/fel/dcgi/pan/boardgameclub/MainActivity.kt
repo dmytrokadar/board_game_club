@@ -40,6 +40,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.google.firebase.FirebaseApp
+import cz.cvut.fel.dcgi.pan.boardgameclub.account.AccountDetailsScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.account.AccountScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.auth.AuthState
 import cz.cvut.fel.dcgi.pan.boardgameclub.auth.AuthViewModel
@@ -152,7 +153,7 @@ private fun ClubNavigation(authVm: AuthViewModel) {
             }
 
             composable<MapRoute> { EmptyScreen(detailBar) }
-            composable<AccountDetailsRoute> { EmptyScreen(detailBar) }
+            composable<AccountDetailsRoute> { AccountDetailsScreen(authVm, detailBar) }
         }
         NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest) {
             topLevel.forEachIndexed { index, item ->

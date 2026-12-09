@@ -1,5 +1,6 @@
 package cz.cvut.fel.dcgi.pan.boardgameclub.di
 
+import cz.cvut.fel.dcgi.pan.boardgameclub.account.AccountDetailsViewModel
 import cz.cvut.fel.dcgi.pan.boardgameclub.account.AccountViewModel
 import cz.cvut.fel.dcgi.pan.boardgameclub.account.FirestoreUserRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.account.UserRepository
@@ -37,6 +38,7 @@ val appModule = module {
 
     viewModel { AuthViewModel(get(), get()) }
     viewModel { AccountViewModel(get()) }
+    viewModel { AccountDetailsViewModel(get()) }
     viewModel { GamesViewModel(get(), get()) }
     viewModel { GameDetailViewModel(get(), get(), get(), get()) }
 }

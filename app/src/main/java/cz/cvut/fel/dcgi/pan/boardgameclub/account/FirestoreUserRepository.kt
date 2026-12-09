@@ -25,8 +25,10 @@ class FirestoreUserRepository(firestore: FirebaseFirestore = Firebase.firestore)
         }
     }
 
-    override suspend fun updateProfile(uid: String, username: String, name: String, phone: String) {
-        users.document(uid).update(mapOf("username" to username, "name" to name, "phone" to phone)).await()
+    override fun updateProfile(uid: String, username: String, name: String, phone: String, onDenied: () -> Unit) {
+        users.document(uid)
+            .update(mapOf("username" to username, "name" to name, "phone" to phone))
+            .addOnFailureListener { onDenied() }
     }
 
     override fun setFavorite(uid: String, gameId: String, favorite: Boolean, onDenied: () -> Unit) {

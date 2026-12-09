@@ -28,7 +28,7 @@ interface UserRepository {
 
     suspend fun createProfile(uid: String, username: String, name: String)
     suspend fun ensureProfile(uid: String, email: String?)
-    suspend fun updateProfile(uid: String, username: String, name: String, phone: String)
+    fun updateProfile(uid: String, username: String, name: String, phone: String, onDenied: () -> Unit)
 
     fun setFavorite(uid: String, gameId: String, favorite: Boolean, onDenied: () -> Unit)
     fun setInCart(uid: String, listingId: String, inCart: Boolean, onDenied: () -> Unit)
