@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import cz.cvut.fel.dcgi.pan.boardgameclub.account.UserProfile
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.theme.ClubTheme
@@ -66,10 +67,10 @@ fun ClubTopBar(
             Column {
                 Text(
                     "@${profile?.username.orEmpty()}",
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Text(profile?.name.orEmpty(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(profile?.name.orEmpty(), style = MaterialTheme.typography.titleMedium, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
         }
         val cartCount = profile?.cartListingIds?.size ?: 0
@@ -84,7 +85,7 @@ fun ClubTopBar(
 
 @Composable
 private fun Avatar(profile: UserProfile?) {
-    val modifier = Modifier.size(40.dp).clip(CircleShape)
+    val modifier = Modifier.size(44.dp).clip(CircleShape)
     if (profile?.avatarUrl.isNullOrBlank()) {
         Box(modifier.background(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.Center) {
             Text(
