@@ -75,7 +75,6 @@ private fun ChoiceRow(choice: Choice<*>, onClick: () -> Unit) {
     }
 }
 
-// The date picker counts in UTC midnights.
 private fun LocalDate.toPickerMillis() = atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
 
 private object FromToday : SelectableDates {

@@ -28,7 +28,6 @@ class FirestoreReservationRepository(firestore: FirebaseFirestore = Firebase.fir
         reservations.document(reservation.id).set(reservation).await()
     }
 
-    // No await: offline it would finish only once the server confirms. The listeners update the screen at once.
     override fun delete(id: String, onDenied: () -> Unit) {
         reservations.document(id).delete().addOnFailureListener { onDenied() }
     }
@@ -36,7 +35,6 @@ class FirestoreReservationRepository(firestore: FirebaseFirestore = Firebase.fir
     private suspend fun requireFreeTable(reservation: Reservation) {
         val start = requireNotNull(reservation.startAt)
         val end = requireNotNull(reservation.endAt)
-        // Ask the server, not the cache, so that a reservation made on another phone is seen.
         val sameTable = reservations
             .whereEqualTo("clubId", reservation.clubId)
             .whereEqualTo("tableNumber", reservation.tableNumber)

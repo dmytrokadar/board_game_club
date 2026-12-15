@@ -6,6 +6,7 @@ import com.google.firebase.Timestamp
 import cz.cvut.fel.dcgi.pan.boardgameclub.clubs.Club
 import cz.cvut.fel.dcgi.pan.boardgameclub.clubs.ClubRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.clubs.ClubTable
+import cz.cvut.fel.dcgi.pan.boardgameclub.data.toTimestamp
 import cz.cvut.fel.dcgi.pan.boardgameclub.games.Game
 import cz.cvut.fel.dcgi.pan.boardgameclub.games.GameRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.Loadable
@@ -13,7 +14,6 @@ import cz.cvut.fel.dcgi.pan.boardgameclub.ui.asLoadable
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
-import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -54,17 +54,11 @@ data class ReserveOptions(val clubs: List<Club>, val games: List<Game>)
 
 private fun nextFullHour(): LocalDateTime = LocalDateTime.now().truncatedTo(ChronoUnit.HOURS).plusHours(1)
 
-private fun LocalDateTime.toTimestamp() = Timestamp(atZone(ZoneId.systemDefault()).toInstant())
-
-fun Timestamp.toLocalDateTime(): LocalDateTime = LocalDateTime.ofInstant(toInstant(), ZoneId.systemDefault())
-
-/** What a new and an edited reservation share: the form, its options and the tables that are taken. */
 @OptIn(ExperimentalCoroutinesApi::class)
 abstract class ReservationFormViewModel(
     protected val reservations: ReservationRepository,
     clubs: ClubRepository,
     games: GameRepository,
-    /** The edited reservation, which does not block its own table. Null for a new one. */
     private val editedId: String? = null,
 ) : ViewModel() {
     protected val _form = MutableStateFlow(ReservationForm())
@@ -83,16 +77,13 @@ abstract class ReservationFormViewModel(
         .map { it.club?.id }
         .distinctUntilChanged()
         .flatMapLatest { id ->
-            // Without this list no table is marked as taken, but the repository still checks on the server.
             if (id == null) flowOf(emptyList()) else reservations.clubReservations(id).catch { emit(emptyList()) }
         }
 
-    /** Numbers of the tables that are taken at the chosen club and time. */
     val takenTables: StateFlow<Set<Int>> = combine(clubReservations, _form) { all, form ->
         all.filter { it.id != editedId && it.overlaps(form.startAt, form.endAt) }.map { it.tableNumber }.toSet()
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
 
-    // Another club has other tables, and may not have the game.
     fun onClub(club: Club) = _form.update {
         if (it.club?.id == club.id) it
         else it.copy(club = club, table = null, game = it.game?.takeIf { game -> club.id in game.clubIds })
@@ -108,7 +99,6 @@ abstract class ReservationFormViewModel(
 
     fun onGame(game: Game?) = _form.update { it.copy(game = game) }
 
-    /** Checks the form, runs [write] with the reservation made from it, and tells the user when it fails. */
     protected fun save(uid: String, write: suspend (Reservation) -> Unit) {
         val form = _form.value
         val club = form.club ?: return
