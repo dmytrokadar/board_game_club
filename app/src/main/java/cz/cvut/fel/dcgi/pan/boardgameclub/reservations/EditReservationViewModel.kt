@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import cz.cvut.fel.dcgi.pan.boardgameclub.ReservationEditRoute
 import cz.cvut.fel.dcgi.pan.boardgameclub.clubs.ClubRepository
+import cz.cvut.fel.dcgi.pan.boardgameclub.data.toLocalDateTime
 import cz.cvut.fel.dcgi.pan.boardgameclub.games.Game
 import cz.cvut.fel.dcgi.pan.boardgameclub.games.GameRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.Loadable

@@ -11,6 +11,7 @@ import cz.cvut.fel.dcgi.pan.boardgameclub.clubs.ClubRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.clubs.FirestoreClubRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.data.SeedRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.events.EventRepository
+import cz.cvut.fel.dcgi.pan.boardgameclub.events.EventsViewModel
 import cz.cvut.fel.dcgi.pan.boardgameclub.events.FirestoreEventRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.games.FirestoreGameRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.games.GameDetailViewModel
@@ -45,6 +46,7 @@ val appModule = module {
     viewModel { GamesViewModel(get(), get()) }
     viewModel { GameDetailViewModel(get(), get(), get(), get()) }
     viewModel { NotificationsViewModel(get(), get()) }
+    viewModel { EventsViewModel(get(), get()) }
     viewModel { ReserveViewModel(get(), get(), get(), get()) }
     viewModel { EditReservationViewModel(get(), get(), get(), get()) }
 }

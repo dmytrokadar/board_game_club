@@ -6,6 +6,7 @@ import com.google.firebase.Timestamp
 import cz.cvut.fel.dcgi.pan.boardgameclub.clubs.Club
 import cz.cvut.fel.dcgi.pan.boardgameclub.clubs.ClubRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.clubs.ClubTable
+import cz.cvut.fel.dcgi.pan.boardgameclub.data.toTimestamp
 import cz.cvut.fel.dcgi.pan.boardgameclub.games.Game
 import cz.cvut.fel.dcgi.pan.boardgameclub.games.GameRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.Loadable
@@ -13,7 +14,6 @@ import cz.cvut.fel.dcgi.pan.boardgameclub.ui.asLoadable
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
-import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -53,10 +53,6 @@ data class ReservationForm(
 data class ReserveOptions(val clubs: List<Club>, val games: List<Game>)
 
 private fun nextFullHour(): LocalDateTime = LocalDateTime.now().truncatedTo(ChronoUnit.HOURS).plusHours(1)
-
-private fun LocalDateTime.toTimestamp() = Timestamp(atZone(ZoneId.systemDefault()).toInstant())
-
-fun Timestamp.toLocalDateTime(): LocalDateTime = LocalDateTime.ofInstant(toInstant(), ZoneId.systemDefault())
 
 /** What a new and an edited reservation share: the form, its options and the tables that are taken. */
 @OptIn(ExperimentalCoroutinesApi::class)
