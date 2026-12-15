@@ -33,10 +33,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import cz.cvut.fel.dcgi.pan.boardgameclub.ui.theme.ClubTheme
 
 fun AuthError.message(): String = when (this) {
     AuthError.WrongCredentials -> "Wrong e-mail or password."
@@ -130,16 +128,4 @@ fun LoginContent(
             TextButton({ onForgot(email) }, enabled = email.isNotBlank()) { Text("Forgot password") }
         }
     }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewLogin() {
-    ClubTheme { LoginContent(LoginState(error = AuthError.WrongCredentials), { _, _ -> }, { _, _, _, _ -> }, {}, {}) }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewCreateAccount() {
-    ClubTheme { LoginContent(LoginState(createAccount = true), { _, _ -> }, { _, _, _, _ -> }, {}, {}) }
 }

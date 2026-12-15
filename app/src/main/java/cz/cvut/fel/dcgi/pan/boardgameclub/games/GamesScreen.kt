@@ -29,7 +29,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cz.cvut.fel.dcgi.pan.boardgameclub.auth.AuthViewModel
@@ -40,7 +39,6 @@ import cz.cvut.fel.dcgi.pan.boardgameclub.ui.Loadable
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.LoadingView
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.ScreenTitle
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.SectionTitle
-import cz.cvut.fel.dcgi.pan.boardgameclub.ui.theme.ClubTheme
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
@@ -161,27 +159,5 @@ fun FavouriteButton(name: String, favourite: Boolean, onChange: (Boolean) -> Uni
             if (favourite) "Remove $name from My Collection" else "Add $name to My Collection",
             tint = MaterialTheme.colorScheme.primary,
         )
-    }
-}
-
-private val previewGames = listOf(
-    Game("catan", "Catan", "Strategy", minPlayers = 3, maxPlayers = 4, playTimeMinutes = 90),
-    Game("azul", "Azul", "Strategy", available = false),
-    Game("codenames", "Codenames", "Party"),
-)
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewGames() {
-    ClubTheme {
-        GamesContent(Loadable.Ready(previewGames), "", ALL_GENRES, setOf("catan"), SnackbarHostState(), {}, {}, {}, {}, { _, _ -> })
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewNoMatch() {
-    ClubTheme {
-        GamesContent(Loadable.Ready(emptyList()), "xyz", "Party", emptySet(), SnackbarHostState(), {}, {}, {}, {}, { _, _ -> })
     }
 }

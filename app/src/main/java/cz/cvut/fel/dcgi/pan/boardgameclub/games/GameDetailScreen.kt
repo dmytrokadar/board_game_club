@@ -35,7 +35,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
@@ -47,7 +46,6 @@ import cz.cvut.fel.dcgi.pan.boardgameclub.ui.ErrorView
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.Loadable
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.LoadingView
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.SectionTitle
-import cz.cvut.fel.dcgi.pan.boardgameclub.ui.theme.ClubTheme
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
@@ -166,27 +164,5 @@ private fun GameImage(game: Game) {
         Box(modifier.background(MaterialTheme.colorScheme.surfaceContainerHighest))
     } else {
         AsyncImage(game.imageUrl, game.name, modifier, contentScale = ContentScale.Crop)
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewGameDetail() {
-    val game = Game(
-        "catan", "Catan", "Strategy",
-        "Trade, build and settle the island of Catan.",
-        minPlayers = 3, maxPlayers = 4, playTimeMinutes = 90, clubIds = listOf("karlovo"),
-    )
-    val club = Club("karlovo", "Gaming Club - Karlovo náměstí", "Karlovo náměstí 13, Praha", openingHours = "Mon-Sun 10:00-23:00")
-    ClubTheme {
-        GameDetailContent(Loadable.Ready(GameDetailUiState(game, listOf(club))), setOf("catan"), SnackbarHostState(), {}, {}, {})
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewGameMissing() {
-    ClubTheme {
-        GameDetailContent(Loadable.Ready(GameDetailUiState(null, emptyList())), emptySet(), SnackbarHostState(), {}, {}, {})
     }
 }

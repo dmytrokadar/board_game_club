@@ -20,9 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import cz.cvut.fel.dcgi.pan.boardgameclub.ui.theme.ClubTheme
 
 @Composable
 fun LoadingView(modifier: Modifier = Modifier) {
@@ -66,16 +64,4 @@ private fun MessageView(
         )
         action()
     }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewError() {
-    ClubTheme { ErrorView("No connection.", onRetry = {}) }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewEmpty() {
-    ClubTheme { EmptyView("No games found", "Try another name or genre.") }
 }
