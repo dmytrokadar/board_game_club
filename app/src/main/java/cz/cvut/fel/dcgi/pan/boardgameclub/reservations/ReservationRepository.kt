@@ -31,4 +31,9 @@ interface ReservationRepository {
 
     /** Saves a new reservation, or throws [TableTakenException] when the table is taken at that time. */
     suspend fun reserve(reservation: Reservation)
+
+    /** Saves the changes of an existing reservation, or throws [TableTakenException] like [reserve]. */
+    suspend fun update(reservation: Reservation)
+
+    fun delete(id: String, onDenied: () -> Unit)
 }

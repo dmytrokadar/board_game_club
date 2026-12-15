@@ -15,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Casino
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material.icons.outlined.TableRestaurant
@@ -29,6 +30,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -41,7 +43,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import cz.cvut.fel.dcgi.pan.boardgameclub.auth.AuthViewModel
 import cz.cvut.fel.dcgi.pan.boardgameclub.clubs.Club
 import cz.cvut.fel.dcgi.pan.boardgameclub.clubs.ClubTable
 import cz.cvut.fel.dcgi.pan.boardgameclub.games.Game
@@ -62,12 +63,16 @@ private val DATE = DateTimeFormatter.ofPattern("MMMM d", Locale.ENGLISH)
 private val WEEKDAY = DateTimeFormatter.ofPattern("EEEE", Locale.ENGLISH)
 private val TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH)
 
+private val DAY = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.ENGLISH)
+
+private const val COLLAPSED_COUNT = 2
+
 private enum class Picker { Club, Date, Time, Table, Game }
 
 @Composable
 fun ReserveScreen(
-    authVm: AuthViewModel,
     topBar: @Composable () -> Unit,
+    onEdit: (String) -> Unit,
     vm: ReserveViewModel = koinViewModel(),
 ) {
     val snackbar = remember { SnackbarHostState() }
@@ -75,7 +80,7 @@ fun ReserveScreen(
     val form by vm.form.collectAsStateWithLifecycle()
     val takenTables by vm.takenTables.collectAsStateWithLifecycle()
     val saving by vm.saving.collectAsStateWithLifecycle()
-    val profile by authVm.profile.collectAsStateWithLifecycle()
+    val myReservations by vm.myReservations.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) { vm.messages.collect { snackbar.showSnackbar(it) } }
 
@@ -89,6 +94,7 @@ fun ReserveScreen(
             } else {
                 Column(modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                     ScreenTitle("Reserve a Table", "Choose a club location, date, time, and table for your next session.")
+                    MyReservations(myReservations, onEdit)
                     ReservationFields(
                         form = form,
                         options = loaded.data,
@@ -101,14 +107,46 @@ fun ReserveScreen(
                         onGame = vm::onGame,
                     )
                     Button(
-                        onClick = { profile?.let { vm.confirm(it.uid) } },
-                        enabled = !saving && profile != null && form.table != null && form.table?.number !in takenTables,
+                        onClick = vm::confirm,
+                        enabled = !saving && form.canSave(takenTables),
                         modifier = Modifier.fillMaxWidth().padding(16.dp).height(48.dp),
                     ) { Text(if (saving) "Saving..." else "Confirm Reservation") }
                 }
             }
         }
     }
+}
+
+/** The user's coming reservations. Only the next ones are shown at first, so that the form stays close. */
+@Composable
+private fun MyReservations(reservations: List<Reservation>, onEdit: (String) -> Unit) {
+    if (reservations.isEmpty()) return
+    var showAll by rememberSaveable { mutableStateOf(false) }
+    SectionTitle("My Reservations")
+    reservations.take(if (showAll) reservations.size else COLLAPSED_COUNT).forEach { reservation ->
+        ClubCard(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+            onClick = { onEdit(reservation.id) },
+        ) {
+            ListItem(
+                headlineContent = { Text(reservation.clubName, fontWeight = FontWeight.Bold) },
+                supportingContent = { Text("${reservation.timeText()}\nTable ${reservation.tableNumber}") },
+                trailingContent = { Icon(Icons.Outlined.Edit, "Edit reservation", tint = MaterialTheme.colorScheme.primary) },
+                colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+            )
+        }
+    }
+    if (reservations.size > COLLAPSED_COUNT) {
+        TextButton({ showAll = !showAll }, Modifier.padding(horizontal = 8.dp)) {
+            Text(if (showAll) "Show less" else "Show all (${reservations.size})")
+        }
+    }
+}
+
+private fun Reservation.timeText(): String {
+    val start = startAt?.toLocalDateTime() ?: return ""
+    val end = endAt?.toLocalDateTime() ?: return ""
+    return "${start.format(DAY)} ${start.format(TIME)} - ${end.format(TIME)}"
 }
 
 /** The fields of a reservation with their picker dialogs, without the title and the buttons. */

@@ -19,6 +19,21 @@ class FirestoreReservationRepository(firestore: FirebaseFirestore = Firebase.fir
         reservations.whereEqualTo("clubId", clubId).asFlow()
 
     override suspend fun reserve(reservation: Reservation) {
+        requireFreeTable(reservation)
+        reservations.add(reservation).await()
+    }
+
+    override suspend fun update(reservation: Reservation) {
+        requireFreeTable(reservation)
+        reservations.document(reservation.id).set(reservation).await()
+    }
+
+    // No await: offline it would finish only once the server confirms. The listeners update the screen at once.
+    override fun delete(id: String, onDenied: () -> Unit) {
+        reservations.document(id).delete().addOnFailureListener { onDenied() }
+    }
+
+    private suspend fun requireFreeTable(reservation: Reservation) {
         val start = requireNotNull(reservation.startAt)
         val end = requireNotNull(reservation.endAt)
         // Ask the server, not the cache, so that a reservation made on another phone is seen.
@@ -28,7 +43,6 @@ class FirestoreReservationRepository(firestore: FirebaseFirestore = Firebase.fir
             .get(Source.SERVER)
             .await()
             .toObjects(Reservation::class.java)
-        if (sameTable.any { it.overlaps(start, end) }) throw TableTakenException()
-        reservations.add(reservation).await()
+        if (sameTable.any { it.id != reservation.id && it.overlaps(start, end) }) throw TableTakenException()
     }
 }
