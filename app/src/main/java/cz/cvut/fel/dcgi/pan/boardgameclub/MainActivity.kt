@@ -45,9 +45,13 @@ import cz.cvut.fel.dcgi.pan.boardgameclub.account.AccountScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.auth.AuthState
 import cz.cvut.fel.dcgi.pan.boardgameclub.auth.AuthViewModel
 import cz.cvut.fel.dcgi.pan.boardgameclub.auth.LoginScreen
+import cz.cvut.fel.dcgi.pan.boardgameclub.events.EventDetailScreen
+import cz.cvut.fel.dcgi.pan.boardgameclub.events.EventsScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.games.GameDetailScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.games.GamesScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.news.NotificationsScreen
+import cz.cvut.fel.dcgi.pan.boardgameclub.reservations.EditReservationScreen
+import cz.cvut.fel.dcgi.pan.boardgameclub.reservations.ReserveScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.ClubTopBar
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.EmptyScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.EmptyView
@@ -128,8 +132,12 @@ private fun ClubNavigation(authVm: AuthViewModel) {
         ) {
             composable<HomeRoute> { EmptyScreen(tabBar) }
             composable<MarketRoute> { EmptyScreen(tabBar) }
-            composable<ReserveRoute> { EmptyScreen(tabBar) }
-            composable<EventsRoute> { EmptyScreen(tabBar) }
+            composable<ReserveRoute> {
+                ReserveScreen(tabBar, onEdit = { navController.navigate(ReservationEditRoute(it)) })
+            }
+            composable<EventsRoute> {
+                EventsScreen(tabBar, onOpen = { navController.navigate(EventDetailRoute(it)) })
+            }
             composable<GamesRoute> {
                 GamesScreen(authVm, tabBar, onOpen = { navController.navigate(GameDetailRoute(it)) })
             }
@@ -137,11 +145,19 @@ private fun ClubNavigation(authVm: AuthViewModel) {
             composable<GameDetailRoute> {
                 GameDetailScreen(authVm, detailBar, onOpenMap = { navController.navigate(MapRoute(it)) })
             }
-            composable<EventDetailRoute> { EmptyScreen(detailBar) }
+            composable<EventDetailRoute> {
+                EventDetailScreen(
+                    detailBar,
+                    onOpenMap = { navController.navigate(MapRoute(it)) },
+                    onOpenGame = { navController.navigate(GameDetailRoute(it)) },
+                )
+            }
             composable<ListingDetailRoute> { EmptyScreen(detailBar) }
             composable<ListingEditRoute> { EmptyScreen(detailBar) }
             composable<NewsEditRoute> { EmptyScreen(detailBar) }
-            composable<ReservationEditRoute> { EmptyScreen(detailBar) }
+            composable<ReservationEditRoute> {
+                EditReservationScreen(detailBar, onDone = { navController.popBackStack() })
+            }
             composable<CartRoute> { EmptyScreen(detailBar) }
             composable<NotificationsRoute> { NotificationsScreen(detailBar) }
             composable<AccountRoute> {
