@@ -118,7 +118,6 @@ fun ReserveScreen(
     }
 }
 
-/** The user's coming reservations. Only the next ones are shown at first, so that the form stays close. */
 @Composable
 private fun MyReservations(reservations: List<Reservation>, onEdit: (String) -> Unit) {
     if (reservations.isEmpty()) return
@@ -150,7 +149,6 @@ private fun Reservation.timeText(): String {
     return "${start.format(DAY)} ${start.format(TIME)} - ${end.format(TIME)}"
 }
 
-/** The fields of a reservation with their picker dialogs, without the title and the buttons. */
 @Composable
 fun ReservationFields(
     form: ReservationForm,

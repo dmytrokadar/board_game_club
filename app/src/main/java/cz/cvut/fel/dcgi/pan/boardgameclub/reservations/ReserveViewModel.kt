@@ -29,7 +29,6 @@ class ReserveViewModel(
     private val authState: StateFlow<AuthState> =
         auth.authState.stateIn(viewModelScope, SharingStarted.Eagerly, AuthState.Loading)
 
-    /** The user's reservations that are not over yet, the nearest first. */
     val myReservations: StateFlow<List<Reservation>> = authState
         .flatMapLatest { state ->
             if (state is AuthState.SignedIn) reservations.myReservations(state.uid) else flowOf(emptyList())

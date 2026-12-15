@@ -24,10 +24,8 @@ enum class EventFilter(val label: String) {
     ThisWeek("This week"),
 }
 
-/** An event and the name of its club, as the list shows them. */
 data class EventRow(val event: ClubEvent, val clubName: String)
 
-/** True until the event ends, so one that is going on now is still listed. */
 fun ClubEvent.isUpcoming(now: LocalDateTime): Boolean {
     val end = (endAt ?: startAt)?.toLocalDateTime() ?: return false
     return end > now

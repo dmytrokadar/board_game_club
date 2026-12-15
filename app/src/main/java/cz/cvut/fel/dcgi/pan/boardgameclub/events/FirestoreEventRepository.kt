@@ -15,7 +15,6 @@ class FirestoreEventRepository(private val firestore: FirebaseFirestore = Fireba
 
     override fun event(id: String): Flow<ClubEvent?> = events.document(id).asFlow()
 
-    // A transaction, so that two people cannot both take the last place.
     override suspend fun join(id: String, uid: String) {
         firestore.runTransaction { transaction ->
             val event = transaction.get(events.document(id)).toObject(ClubEvent::class.java)

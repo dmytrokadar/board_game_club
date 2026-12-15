@@ -24,7 +24,6 @@ import kotlinx.coroutines.launch
 
 const val CANCEL_HOURS = 24L
 
-/** A reservation can be cancelled only until [CANCEL_HOURS] before its start. */
 fun Reservation.canCancel(now: LocalDateTime = LocalDateTime.now()): Boolean {
     val start = startAt?.toLocalDateTime() ?: return false
     return !start.isBefore(now.plusHours(CANCEL_HOURS))
@@ -44,10 +43,8 @@ class EditReservationViewModel private constructor(
         games: GameRepository,
     ) : this(savedStateHandle.toRoute<ReservationEditRoute>().id, reservations, clubs, games)
 
-    /** The reservation as it is saved now; null when it does not exist. */
     val original: StateFlow<Loadable<Reservation?>> = reservations.reservation(id).asLoadable(viewModelScope)
 
-    /** The form as it was prefilled; null until then. Cancel leaves the screen, so the changes are simply lost. */
     private val _prefilled = MutableStateFlow<ReservationForm?>(null)
     val prefilled: StateFlow<ReservationForm?> = _prefilled.asStateFlow()
 
@@ -56,7 +53,6 @@ class EditReservationViewModel private constructor(
 
     init {
         viewModelScope.launch {
-            // Only once: a later change from the server must not overwrite what the user is typing.
             val form = combine(original, options) { saved, options ->
                 val reservation = (saved as? Loadable.Ready)?.data
                 val loaded = (options as? Loadable.Ready)?.data
@@ -77,7 +73,6 @@ class EditReservationViewModel private constructor(
 
     fun delete() {
         val reservation = (original.value as? Loadable.Ready)?.data ?: return
-        // Checked against the saved start, and again here: the screen may have been open for a while.
         if (!reservation.canCancel()) {
             _messages.tryEmit("Reservations can be cancelled up to $CANCEL_HOURS hours before.")
             return
@@ -95,7 +90,6 @@ class EditReservationViewModel private constructor(
             start = start,
             hours = Duration.between(start, end).toHours().toInt().coerceIn(DURATIONS),
             table = club?.tables?.find { it.number == tableNumber },
-            // A game that is no longer in the library keeps its name.
             game = if (gameName.isEmpty()) null else options.games.find { it.name == gameName } ?: Game(name = gameName),
         )
     }
