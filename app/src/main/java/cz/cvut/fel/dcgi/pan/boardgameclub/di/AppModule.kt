@@ -10,6 +10,7 @@ import cz.cvut.fel.dcgi.pan.boardgameclub.auth.FirebaseAuthRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.clubs.ClubRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.clubs.FirestoreClubRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.data.SeedRepository
+import cz.cvut.fel.dcgi.pan.boardgameclub.events.EventDetailViewModel
 import cz.cvut.fel.dcgi.pan.boardgameclub.events.EventRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.events.EventsViewModel
 import cz.cvut.fel.dcgi.pan.boardgameclub.events.FirestoreEventRepository
@@ -47,6 +48,7 @@ val appModule = module {
     viewModel { GameDetailViewModel(get(), get(), get(), get()) }
     viewModel { NotificationsViewModel(get(), get()) }
     viewModel { EventsViewModel(get(), get()) }
+    viewModel { EventDetailViewModel(get(), get(), get(), get(), get()) }
     viewModel { ReserveViewModel(get(), get(), get(), get()) }
     viewModel { EditReservationViewModel(get(), get(), get(), get()) }
 }
