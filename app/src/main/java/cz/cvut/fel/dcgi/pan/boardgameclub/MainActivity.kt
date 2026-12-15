@@ -48,6 +48,7 @@ import cz.cvut.fel.dcgi.pan.boardgameclub.auth.LoginScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.games.GameDetailScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.games.GamesScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.news.NotificationsScreen
+import cz.cvut.fel.dcgi.pan.boardgameclub.reservations.ReserveScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.ClubTopBar
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.EmptyScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.EmptyView
@@ -128,7 +129,7 @@ private fun ClubNavigation(authVm: AuthViewModel) {
         ) {
             composable<HomeRoute> { EmptyScreen(tabBar) }
             composable<MarketRoute> { EmptyScreen(tabBar) }
-            composable<ReserveRoute> { EmptyScreen(tabBar) }
+            composable<ReserveRoute> { ReserveScreen(authVm, tabBar) }
             composable<EventsRoute> { EmptyScreen(tabBar) }
             composable<GamesRoute> {
                 GamesScreen(authVm, tabBar, onOpen = { navController.navigate(GameDetailRoute(it)) })

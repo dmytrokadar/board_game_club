@@ -23,6 +23,7 @@ import cz.cvut.fel.dcgi.pan.boardgameclub.news.NewsRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.news.NotificationsViewModel
 import cz.cvut.fel.dcgi.pan.boardgameclub.reservations.FirestoreReservationRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.reservations.ReservationRepository
+import cz.cvut.fel.dcgi.pan.boardgameclub.reservations.ReserveViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
@@ -43,4 +44,5 @@ val appModule = module {
     viewModel { GamesViewModel(get(), get()) }
     viewModel { GameDetailViewModel(get(), get(), get(), get()) }
     viewModel { NotificationsViewModel(get(), get()) }
+    viewModel { ReserveViewModel(get(), get(), get()) }
 }

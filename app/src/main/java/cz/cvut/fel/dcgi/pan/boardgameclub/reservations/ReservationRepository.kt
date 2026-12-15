@@ -15,7 +15,20 @@ data class Reservation(
     val gameName: String = "",
 )
 
+class TableTakenException : Exception("The table is already reserved")
+
+/** Two reservations clash when their times overlap; one may start exactly when the other ends. */
+fun Reservation.overlaps(start: Timestamp, end: Timestamp): Boolean {
+    val from = startAt ?: return false
+    val to = endAt ?: return false
+    return from < end && start < to
+}
+
 interface ReservationRepository {
     fun myReservations(uid: String): Flow<List<Reservation>>
     fun reservation(id: String): Flow<Reservation?>
+    fun clubReservations(clubId: String): Flow<List<Reservation>>
+
+    /** Saves a new reservation, or throws [TableTakenException] when the table is taken at that time. */
+    suspend fun reserve(reservation: Reservation)
 }
