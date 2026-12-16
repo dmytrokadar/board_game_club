@@ -28,12 +28,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import cz.cvut.fel.dcgi.pan.boardgameclub.account.UserProfile
-import cz.cvut.fel.dcgi.pan.boardgameclub.ui.theme.ClubTheme
 
 @Composable
 fun ClubTopBar(
@@ -96,13 +94,5 @@ private fun Avatar(profile: UserProfile?) {
         }
     } else {
         AsyncImage(profile.avatarUrl, null, modifier, contentScale = ContentScale.Crop)
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewTopBar() {
-    ClubTheme {
-        ClubTopBar(UserProfile(username = "alex", name = "Alex", cartListingIds = listOf("a", "b")), {}, {}, {}, onBack = {})
     }
 }
