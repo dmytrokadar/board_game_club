@@ -7,9 +7,6 @@ import kotlinx.coroutines.flow.Flow
 data class Listing(
     @DocumentId val id: String = "",
     val sellerId: String = "",
-    val sellerName: String = "",
-    val sellerUsername: String = "",
-    val sellerPhone: String = "",
     val title: String = "",
     val description: String = "",
     val genre: String = "",

@@ -7,7 +7,6 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.google.firebase.Timestamp
 import cz.cvut.fel.dcgi.pan.boardgameclub.ListingEditRoute
-import cz.cvut.fel.dcgi.pan.boardgameclub.account.UserProfile
 import cz.cvut.fel.dcgi.pan.boardgameclub.clubs.Club
 import cz.cvut.fel.dcgi.pan.boardgameclub.clubs.ClubRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.photos.PhotoRepository
@@ -72,6 +71,9 @@ class ListingEditViewModel(
     private val _done = Channel<Unit>(Channel.CONFLATED)
     val done: Flow<Unit> = _done.receiveAsFlow()
 
+    private val _deleted = Channel<Unit>(Channel.CONFLATED)
+    val deleted: Flow<Unit> = _deleted.receiveAsFlow()
+
     init {
         if (form.value == null) {
             viewModelScope.launch {
@@ -93,19 +95,16 @@ class ListingEditViewModel(
         _messages.tryEmit("No camera app found. Choose a photo from the gallery")
     }
 
-    fun save(seller: UserProfile) {
+    fun save(uid: String) {
         val form = form.value ?: return
         val listing = (original.value as? Loadable.Ready)?.data ?: return
         if (_saving.value || !form.valid) return
         _saving.value = true
         viewModelScope.launch {
             try {
-                val photo = form.photo?.let { uploaded(it, seller.uid) }
+                val photo = form.photo?.let { uploaded(it, uid) }
                 val changed = listing.copy(
-                    sellerId = seller.uid,
-                    sellerName = seller.name,
-                    sellerUsername = seller.username,
-                    sellerPhone = seller.phone,
+                    sellerId = uid,
                     title = form.title.trim(),
                     description = form.description.trim(),
                     genre = form.genre,
@@ -128,7 +127,7 @@ class ListingEditViewModel(
 
     fun delete() {
         market.delete(id ?: return) { _messages.tryEmit("Could not delete the product. Try again") }
-        _done.trySend(Unit)
+        _deleted.trySend(Unit)
     }
 
     private suspend fun uploaded(photo: String, uid: String): String =
