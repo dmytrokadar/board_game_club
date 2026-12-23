@@ -5,22 +5,18 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.EventBusy
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cz.cvut.fel.dcgi.pan.boardgameclub.data.toLocalDateTime
+import cz.cvut.fel.dcgi.pan.boardgameclub.ui.ClubChip
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.ClubListItem
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.EmptyView
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.ErrorView
@@ -95,16 +91,7 @@ fun EventsContent(
 private fun EventFilterChips(selected: EventFilter, onFilter: (EventFilter) -> Unit) {
     FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         EventFilter.entries.forEach { filter ->
-            FilterChip(
-                selected = filter == selected,
-                onClick = { onFilter(filter) },
-                label = { Text(filter.label) },
-                shape = CircleShape,
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = MaterialTheme.colorScheme.primary,
-                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-                ),
-            )
+            ClubChip(filter.label, selected = filter == selected) { onFilter(filter) }
         }
     }
 }
