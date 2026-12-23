@@ -20,6 +20,7 @@ import cz.cvut.fel.dcgi.pan.boardgameclub.games.GameRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.games.GamesViewModel
 import cz.cvut.fel.dcgi.pan.boardgameclub.market.FirestoreMarketRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.market.MarketRepository
+import cz.cvut.fel.dcgi.pan.boardgameclub.market.MarketViewModel
 import cz.cvut.fel.dcgi.pan.boardgameclub.news.FirestoreNewsRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.news.HomeViewModel
 import cz.cvut.fel.dcgi.pan.boardgameclub.news.NewsRepository
@@ -48,6 +49,7 @@ val appModule = module {
     viewModel { GamesViewModel(get(), get()) }
     viewModel { GameDetailViewModel(get(), get(), get(), get()) }
     viewModel { HomeViewModel(get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { MarketViewModel(get(), get()) }
     viewModel { NotificationsViewModel(get(), get()) }
     viewModel { EventsViewModel(get(), get()) }
     viewModel { EventDetailViewModel(get(), get(), get(), get(), get()) }

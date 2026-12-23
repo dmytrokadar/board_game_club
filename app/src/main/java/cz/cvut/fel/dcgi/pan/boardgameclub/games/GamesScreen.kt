@@ -117,7 +117,7 @@ fun GamesContent(
 }
 
 @Composable
-private fun SearchField(query: String, onQuery: (String) -> Unit) {
+fun SearchField(query: String, onQuery: (String) -> Unit) {
     OutlinedTextField(
         value = query,
         onValueChange = onQuery,
@@ -134,7 +134,7 @@ private fun SearchField(query: String, onQuery: (String) -> Unit) {
 }
 
 @Composable
-private fun GenreChips(selected: String, onGenre: (String) -> Unit) {
+fun GenreChips(selected: String, onGenre: (String) -> Unit) {
     FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         GENRES.forEach { genre ->
             FilterChip(
