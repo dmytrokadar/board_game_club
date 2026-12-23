@@ -49,6 +49,7 @@ import cz.cvut.fel.dcgi.pan.boardgameclub.events.EventDetailScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.events.EventsScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.games.GameDetailScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.games.GamesScreen
+import cz.cvut.fel.dcgi.pan.boardgameclub.market.CartScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.market.ListingDetailScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.market.ListingEditScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.market.MarketScreen
@@ -122,6 +123,8 @@ private fun ClubNavigation(authVm: AuthViewModel) {
             onAccount = { navController.navigate(AccountRoute) { launchSingleTop = true } },
             onCart = { navController.navigate(CartRoute) { launchSingleTop = true } },
             onNotifications = { navController.navigate(NotificationsRoute) { launchSingleTop = true } },
+            cartOpen = backStack?.destination?.hasRoute(CartRoute::class) == true,
+            notificationsOpen = backStack?.destination?.hasRoute(NotificationsRoute::class) == true,
             onBack = if (back) ({ navController.popBackStack() }) else null,
         )
     }
@@ -189,7 +192,9 @@ private fun ClubNavigation(authVm: AuthViewModel) {
             composable<ReservationEditRoute> {
                 EditReservationScreen(detailBar, onDone = { navController.popBackStack() })
             }
-            composable<CartRoute> { EmptyScreen(detailBar) }
+            composable<CartRoute> {
+                CartScreen(detailBar, onOpen = { navController.navigate(ListingDetailRoute(it)) })
+            }
             composable<NotificationsRoute> { NotificationsScreen(detailBar) }
             composable<AccountRoute> {
                 AccountScreen(
