@@ -20,6 +20,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 
 @Composable
@@ -38,6 +39,7 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier) {
         text,
         modifier.padding(horizontal = 16.dp, vertical = 8.dp),
         style = MaterialTheme.typography.titleMedium,
+        fontSize = 18.sp,
         fontWeight = FontWeight.Bold,
     )
 }
@@ -53,7 +55,7 @@ fun ClubCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, conte
 }
 
 @Composable
-fun Thumbnail(url: String?, contentDescription: String?, modifier: Modifier = Modifier, size: Dp = 56.dp) {
+fun Thumbnail(url: String?, contentDescription: String?, modifier: Modifier = Modifier, size: Dp = 64.dp) {
     val shape = RoundedCornerShape(8.dp)
     if (url.isNullOrBlank()) {
         Box(modifier.size(size).clip(shape).background(MaterialTheme.colorScheme.surfaceContainerHighest))
@@ -76,10 +78,12 @@ fun ClubListItem(
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Thumbnail(imageUrl, null)
             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                if (line1 != null) Text(line1, style = MaterialTheme.typography.bodySmall)
+                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                if (line1 != null) {
+                    Text(line1, style = MaterialTheme.typography.bodyMedium, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 if (line2 != null) {
-                    Text(line2, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(line2, style = MaterialTheme.typography.bodySmall, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             trailing()

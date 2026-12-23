@@ -49,6 +49,9 @@ import cz.cvut.fel.dcgi.pan.boardgameclub.events.EventDetailScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.events.EventsScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.games.GameDetailScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.games.GamesScreen
+import cz.cvut.fel.dcgi.pan.boardgameclub.market.ListingEditScreen
+import cz.cvut.fel.dcgi.pan.boardgameclub.market.MarketScreen
+import cz.cvut.fel.dcgi.pan.boardgameclub.news.HomeScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.news.NotificationsScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.reservations.EditReservationScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.reservations.ReserveScreen
@@ -130,8 +133,24 @@ private fun ClubNavigation(authVm: AuthViewModel) {
             startDestination = HomeRoute,
             Modifier.weight(1f).consumeWindowInsets(WindowInsets.navigationBars),
         ) {
-            composable<HomeRoute> { EmptyScreen(tabBar) }
-            composable<MarketRoute> { EmptyScreen(tabBar) }
+            composable<HomeRoute> {
+                HomeScreen(
+                    authVm,
+                    tabBar,
+                    onEditReservation = { navController.navigate(ReservationEditRoute(it)) },
+                    onOpenGame = { navController.navigate(GameDetailRoute(it)) },
+                    onOpenListing = { navController.navigate(ListingDetailRoute(it)) },
+                    onEditListing = { navController.navigate(ListingEditRoute(it)) },
+                )
+            }
+            composable<MarketRoute> {
+                MarketScreen(
+                    authVm,
+                    tabBar,
+                    onOpen = { navController.navigate(ListingDetailRoute(it)) },
+                    onEdit = { navController.navigate(ListingEditRoute(it)) },
+                )
+            }
             composable<ReserveRoute> {
                 ReserveScreen(tabBar, onEdit = { navController.navigate(ReservationEditRoute(it)) })
             }
@@ -153,7 +172,9 @@ private fun ClubNavigation(authVm: AuthViewModel) {
                 )
             }
             composable<ListingDetailRoute> { EmptyScreen(detailBar) }
-            composable<ListingEditRoute> { EmptyScreen(detailBar) }
+            composable<ListingEditRoute> {
+                ListingEditScreen(authVm, detailBar, onDone = { navController.popBackStack() })
+            }
             composable<NewsEditRoute> { EmptyScreen(detailBar) }
             composable<ReservationEditRoute> {
                 EditReservationScreen(detailBar, onDone = { navController.popBackStack() })

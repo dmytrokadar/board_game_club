@@ -8,6 +8,7 @@ data class Listing(
     @DocumentId val id: String = "",
     val sellerId: String = "",
     val sellerName: String = "",
+    val sellerUsername: String = "",
     val sellerPhone: String = "",
     val title: String = "",
     val description: String = "",
@@ -46,4 +47,6 @@ interface MarketRepository {
     fun activeListings(): Flow<List<Listing>>
     fun myListings(uid: String): Flow<List<Listing>>
     fun listing(id: String): Flow<Listing?>
+    suspend fun save(listing: Listing)
+    fun delete(id: String, onDenied: () -> Unit)
 }
