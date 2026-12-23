@@ -19,16 +19,20 @@ import cz.cvut.fel.dcgi.pan.boardgameclub.games.GameDetailViewModel
 import cz.cvut.fel.dcgi.pan.boardgameclub.games.GameRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.games.GamesViewModel
 import cz.cvut.fel.dcgi.pan.boardgameclub.market.FirestoreMarketRepository
+import cz.cvut.fel.dcgi.pan.boardgameclub.market.ListingEditViewModel
 import cz.cvut.fel.dcgi.pan.boardgameclub.market.MarketRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.market.MarketViewModel
 import cz.cvut.fel.dcgi.pan.boardgameclub.news.FirestoreNewsRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.news.HomeViewModel
 import cz.cvut.fel.dcgi.pan.boardgameclub.news.NewsRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.news.NotificationsViewModel
+import cz.cvut.fel.dcgi.pan.boardgameclub.photos.FirebasePhotoRepository
+import cz.cvut.fel.dcgi.pan.boardgameclub.photos.PhotoRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.reservations.EditReservationViewModel
 import cz.cvut.fel.dcgi.pan.boardgameclub.reservations.FirestoreReservationRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.reservations.ReservationRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.reservations.ReserveViewModel
+import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
@@ -41,6 +45,7 @@ val appModule = module {
     single<ReservationRepository> { FirestoreReservationRepository() }
     single<MarketRepository> { FirestoreMarketRepository() }
     single<NewsRepository> { FirestoreNewsRepository() }
+    single<PhotoRepository> { FirebasePhotoRepository(androidContext()) }
     single { SeedRepository() }
 
     viewModel { AuthViewModel(get(), get()) }
@@ -50,6 +55,7 @@ val appModule = module {
     viewModel { GameDetailViewModel(get(), get(), get(), get()) }
     viewModel { HomeViewModel(get(), get(), get(), get(), get(), get(), get()) }
     viewModel { MarketViewModel(get(), get()) }
+    viewModel { ListingEditViewModel(get(), get(), get(), get()) }
     viewModel { NotificationsViewModel(get(), get()) }
     viewModel { EventsViewModel(get(), get()) }
     viewModel { EventDetailViewModel(get(), get(), get(), get(), get()) }

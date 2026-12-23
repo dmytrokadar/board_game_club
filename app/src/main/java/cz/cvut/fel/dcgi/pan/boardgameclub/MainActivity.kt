@@ -49,6 +49,7 @@ import cz.cvut.fel.dcgi.pan.boardgameclub.events.EventDetailScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.events.EventsScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.games.GameDetailScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.games.GamesScreen
+import cz.cvut.fel.dcgi.pan.boardgameclub.market.ListingEditScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.market.MarketScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.news.HomeScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.news.NotificationsScreen
@@ -171,7 +172,9 @@ private fun ClubNavigation(authVm: AuthViewModel) {
                 )
             }
             composable<ListingDetailRoute> { EmptyScreen(detailBar) }
-            composable<ListingEditRoute> { EmptyScreen(detailBar) }
+            composable<ListingEditRoute> {
+                ListingEditScreen(authVm, detailBar, onDone = { navController.popBackStack() })
+            }
             composable<NewsEditRoute> { EmptyScreen(detailBar) }
             composable<ReservationEditRoute> {
                 EditReservationScreen(detailBar, onDone = { navController.popBackStack() })

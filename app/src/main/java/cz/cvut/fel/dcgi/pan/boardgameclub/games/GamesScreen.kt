@@ -134,9 +134,9 @@ fun SearchField(query: String, onQuery: (String) -> Unit) {
 }
 
 @Composable
-fun GenreChips(selected: String, onGenre: (String) -> Unit) {
+fun GenreChips(selected: String, onGenre: (String) -> Unit, genres: List<String> = GENRES) {
     FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        GENRES.forEach { genre ->
+        genres.forEach { genre ->
             FilterChip(
                 selected = genre == selected,
                 onClick = { onGenre(genre) },
