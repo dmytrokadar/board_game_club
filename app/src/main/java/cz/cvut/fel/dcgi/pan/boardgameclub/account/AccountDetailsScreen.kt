@@ -27,14 +27,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cz.cvut.fel.dcgi.pan.boardgameclub.auth.AuthState
 import cz.cvut.fel.dcgi.pan.boardgameclub.auth.AuthViewModel
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.LoadingView
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.ScreenTitle
-import cz.cvut.fel.dcgi.pan.boardgameclub.ui.theme.ClubTheme
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
@@ -133,21 +131,4 @@ private fun ProfileForm(
             ) { Text("Save changes") }
         }
     }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewAccountDetails() {
-    ClubTheme {
-        AccountDetailsContent(
-            UserProfile(uid = "u1", username = "alex", name = "Alex", phone = "+420 777 123 456"),
-            "alex@example.com", SnackbarHostState(), {}, { _, _, _ -> },
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewAccountDetailsLoading() {
-    ClubTheme { AccountDetailsContent(null, "", SnackbarHostState(), {}, { _, _, _ -> }) }
 }
