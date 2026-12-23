@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -20,8 +19,6 @@ import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material.icons.outlined.TableRestaurant
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -48,6 +45,7 @@ import cz.cvut.fel.dcgi.pan.boardgameclub.clubs.ClubTable
 import cz.cvut.fel.dcgi.pan.boardgameclub.data.toLocalDateTime
 import cz.cvut.fel.dcgi.pan.boardgameclub.games.Game
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.ClubCard
+import cz.cvut.fel.dcgi.pan.boardgameclub.ui.ClubChip
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.EmptyView
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.ErrorView
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.Loadable
@@ -262,16 +260,7 @@ private fun PickerRow(
 private fun DurationChips(selected: Int, onHours: (Int) -> Unit) {
     FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         DURATIONS.forEach { hours ->
-            FilterChip(
-                selected = hours == selected,
-                onClick = { onHours(hours) },
-                label = { Text("$hours h") },
-                shape = CircleShape,
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = MaterialTheme.colorScheme.primary,
-                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-                ),
-            )
+            ClubChip("$hours h", selected = hours == selected) { onHours(hours) }
         }
     }
 }

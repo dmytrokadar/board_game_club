@@ -6,15 +6,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material.icons.outlined.StarBorder
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
@@ -32,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cz.cvut.fel.dcgi.pan.boardgameclub.auth.AuthViewModel
+import cz.cvut.fel.dcgi.pan.boardgameclub.ui.ClubChip
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.ClubListItem
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.EmptyView
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.ErrorView
@@ -137,16 +135,7 @@ fun SearchField(query: String, onQuery: (String) -> Unit) {
 fun GenreChips(selected: String, onGenre: (String) -> Unit, genres: List<String> = GENRES) {
     FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         genres.forEach { genre ->
-            FilterChip(
-                selected = genre == selected,
-                onClick = { onGenre(genre) },
-                label = { Text(genre) },
-                shape = CircleShape,
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = MaterialTheme.colorScheme.primary,
-                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-                ),
-            )
+            ClubChip(genre, selected = genre == selected) { onGenre(genre) }
         }
     }
 }

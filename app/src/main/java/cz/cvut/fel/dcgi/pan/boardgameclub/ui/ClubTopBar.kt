@@ -1,5 +1,6 @@
 package cz.cvut.fel.dcgi.pan.boardgameclub.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -21,6 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -49,7 +51,8 @@ fun ClubTopBar(
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
-            .padding(8.dp),
+            .padding(start = 8.dp, top = 8.dp, end = 12.dp, bottom = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (onBack != null) {
@@ -86,8 +89,16 @@ fun ClubTopBar(
 
 @Composable
 private fun BarButton(active: Boolean, onClick: () -> Unit, icon: @Composable () -> Unit) {
-    val colors = if (active) IconButtonDefaults.filledIconButtonColors() else IconButtonDefaults.iconButtonColors()
-    IconButton(onClick, colors = colors, content = icon)
+    val colors = MaterialTheme.colorScheme
+    OutlinedIconButton(
+        onClick = onClick,
+        colors = IconButtonDefaults.outlinedIconButtonColors(
+            containerColor = if (active) colors.primary else colors.surfaceContainerLowest,
+            contentColor = if (active) colors.onPrimary else colors.onSurface,
+        ),
+        border = BorderStroke(1.dp, if (active) colors.primary else colors.outlineVariant),
+        content = icon,
+    )
 }
 
 @Composable
