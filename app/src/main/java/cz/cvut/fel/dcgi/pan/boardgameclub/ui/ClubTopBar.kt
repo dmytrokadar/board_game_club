@@ -19,6 +19,7 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,6 +40,8 @@ fun ClubTopBar(
     onAccount: () -> Unit,
     onCart: () -> Unit,
     onNotifications: () -> Unit,
+    cartOpen: Boolean,
+    notificationsOpen: Boolean,
     onBack: (() -> Unit)? = null,
 ) {
     Row(
@@ -72,13 +75,19 @@ fun ClubTopBar(
             }
         }
         val cartCount = profile?.cartListingIds?.size ?: 0
-        IconButton(onCart) {
-            BadgedBox(badge = { if (cartCount > 0) Badge { Text("$cartCount") } }) {
+        BarButton(cartOpen, onCart) {
+            BadgedBox(badge = { if (cartCount > 0 && !cartOpen) Badge { Text("$cartCount") } }) {
                 Icon(Icons.Outlined.ShoppingCart, "Cart, $cartCount items")
             }
         }
-        IconButton(onNotifications) { Icon(Icons.Outlined.Notifications, "Notifications") }
+        BarButton(notificationsOpen, onNotifications) { Icon(Icons.Outlined.Notifications, "Notifications") }
     }
+}
+
+@Composable
+private fun BarButton(active: Boolean, onClick: () -> Unit, icon: @Composable () -> Unit) {
+    val colors = if (active) IconButtonDefaults.filledIconButtonColors() else IconButtonDefaults.iconButtonColors()
+    IconButton(onClick, colors = colors, content = icon)
 }
 
 @Composable

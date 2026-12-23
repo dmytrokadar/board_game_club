@@ -23,23 +23,6 @@ data class Listing(
     }
 }
 
-data class PurchaseRequest(
-    @DocumentId val id: String = "",
-    val listingId: String = "",
-    val listingTitle: String = "",
-    val buyerId: String = "",
-    val buyerName: String = "",
-    val sellerId: String = "",
-    val status: String = STATUS_PENDING,
-    val createdAt: Timestamp? = null,
-) {
-    companion object {
-        const val STATUS_PENDING = "pending"
-        const val STATUS_ACCEPTED = "accepted"
-        const val STATUS_DECLINED = "declined"
-    }
-}
-
 interface MarketRepository {
     fun activeListings(): Flow<List<Listing>>
     fun myListings(uid: String): Flow<List<Listing>>
