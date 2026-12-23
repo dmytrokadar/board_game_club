@@ -82,6 +82,7 @@ fun ListingEditScreen(
     authVm: AuthViewModel,
     topBar: @Composable () -> Unit,
     onDone: () -> Unit,
+    onDeleted: () -> Unit,
     vm: ListingEditViewModel = koinViewModel(),
 ) {
     val snackbar = remember { SnackbarHostState() }
@@ -91,9 +92,11 @@ fun ListingEditScreen(
     val saving by vm.saving.collectAsStateWithLifecycle()
     val profile by authVm.profile.collectAsStateWithLifecycle()
     val currentOnDone by rememberUpdatedState(onDone)
+    val currentOnDeleted by rememberUpdatedState(onDeleted)
 
     LaunchedEffect(Unit) { vm.messages.collect { snackbar.showSnackbar(it) } }
     LaunchedEffect(Unit) { vm.done.collect { currentOnDone() } }
+    LaunchedEffect(Unit) { vm.deleted.collect { currentOnDeleted() } }
 
     Scaffold(topBar = topBar, snackbarHost = { SnackbarHost(snackbar) }) { pad ->
         val modifier = Modifier.padding(pad)
@@ -124,7 +127,7 @@ fun ListingEditScreen(
                         isNew = vm.isNew,
                         saving = saving,
                         canSave = currentForm.valid && profile != null,
-                        onSave = { profile?.let(vm::save) },
+                        onSave = { profile?.let { vm.save(it.uid) } },
                         onDelete = vm::delete,
                     )
                 }
