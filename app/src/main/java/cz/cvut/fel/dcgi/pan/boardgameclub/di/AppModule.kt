@@ -19,6 +19,7 @@ import cz.cvut.fel.dcgi.pan.boardgameclub.games.GameDetailViewModel
 import cz.cvut.fel.dcgi.pan.boardgameclub.games.GameRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.games.GamesViewModel
 import cz.cvut.fel.dcgi.pan.boardgameclub.market.CartViewModel
+import cz.cvut.fel.dcgi.pan.boardgameclub.map.MapViewModel
 import cz.cvut.fel.dcgi.pan.boardgameclub.market.FirestoreMarketRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.market.ListingDetailViewModel
 import cz.cvut.fel.dcgi.pan.boardgameclub.market.ListingEditViewModel
@@ -65,4 +66,5 @@ val appModule = module {
     viewModel { EventDetailViewModel(get(), get(), get(), get(), get()) }
     viewModel { ReserveViewModel(get(), get(), get(), get()) }
     viewModel { EditReservationViewModel(get(), get(), get(), get()) }
+    viewModel { MapViewModel(get(), get()) }
 }

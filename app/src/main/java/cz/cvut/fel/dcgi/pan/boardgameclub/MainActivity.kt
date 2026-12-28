@@ -54,6 +54,7 @@ import cz.cvut.fel.dcgi.pan.boardgameclub.market.ListingDetailScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.market.ListingEditScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.market.MarketScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.news.HomeScreen
+import cz.cvut.fel.dcgi.pan.boardgameclub.map.ClubMapScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.news.NotificationsScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.reservations.EditReservationScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.reservations.ReserveScreen
@@ -205,7 +206,7 @@ private fun ClubNavigation(authVm: AuthViewModel) {
                 )
             }
 
-            composable<MapRoute> { EmptyScreen(detailBar) }
+            composable<MapRoute> { ClubMapScreen(detailBar) }
             composable<AccountDetailsRoute> { AccountDetailsScreen(authVm, detailBar) }
         }
         NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest) {
