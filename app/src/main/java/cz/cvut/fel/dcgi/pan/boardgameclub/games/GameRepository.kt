@@ -34,8 +34,12 @@ data class Loan(
     }
 }
 
+class GameUnavailableException : Exception("The game is already borrowed")
+
 interface GameRepository {
     fun games(): Flow<List<Game>>
     fun game(id: String): Flow<Game?>
     fun myLoans(uid: String): Flow<List<Loan>>
+    suspend fun borrow(gameId: String, clubId: String, uid: String)
+    suspend fun cancelPickup(loan: Loan)
 }

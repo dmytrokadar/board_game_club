@@ -55,7 +55,7 @@ val appModule = module {
     viewModel { AccountViewModel(get()) }
     viewModel { AccountDetailsViewModel(get()) }
     viewModel { GamesViewModel(get(), get()) }
-    viewModel { GameDetailViewModel(get(), get(), get(), get()) }
+    viewModel { GameDetailViewModel(get(), get(), get(), get(), get()) }
     viewModel { HomeViewModel(get(), get(), get(), get(), get(), get(), get()) }
     viewModel { MarketViewModel(get(), get()) }
     viewModel { ListingDetailViewModel(get(), get(), get(), get()) }
