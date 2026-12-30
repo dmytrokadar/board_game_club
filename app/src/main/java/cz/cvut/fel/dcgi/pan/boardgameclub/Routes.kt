@@ -16,6 +16,7 @@ import kotlinx.serialization.Serializable
 @Serializable data class NewsEditRoute(val id: String? = null)
 @Serializable data class ReservationEditRoute(val id: String)
 @Serializable data object CartRoute
+@Serializable data object SalesRoute
 @Serializable data object NotificationsRoute
 @Serializable data object AccountRoute
 

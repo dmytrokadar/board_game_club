@@ -18,13 +18,16 @@ import cz.cvut.fel.dcgi.pan.boardgameclub.games.FirestoreGameRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.games.GameDetailViewModel
 import cz.cvut.fel.dcgi.pan.boardgameclub.games.GameRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.games.GamesViewModel
-import cz.cvut.fel.dcgi.pan.boardgameclub.market.CartViewModel
 import cz.cvut.fel.dcgi.pan.boardgameclub.map.MapViewModel
+import cz.cvut.fel.dcgi.pan.boardgameclub.market.CartViewModel
 import cz.cvut.fel.dcgi.pan.boardgameclub.market.FirestoreMarketRepository
+import cz.cvut.fel.dcgi.pan.boardgameclub.market.FirestorePurchaseRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.market.ListingDetailViewModel
 import cz.cvut.fel.dcgi.pan.boardgameclub.market.ListingEditViewModel
 import cz.cvut.fel.dcgi.pan.boardgameclub.market.MarketRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.market.MarketViewModel
+import cz.cvut.fel.dcgi.pan.boardgameclub.market.PurchaseRepository
+import cz.cvut.fel.dcgi.pan.boardgameclub.market.SalesViewModel
 import cz.cvut.fel.dcgi.pan.boardgameclub.news.FirestoreNewsRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.news.HomeViewModel
 import cz.cvut.fel.dcgi.pan.boardgameclub.news.NewsDetailViewModel
@@ -49,6 +52,7 @@ val appModule = module {
     single<EventRepository> { FirestoreEventRepository() }
     single<ReservationRepository> { FirestoreReservationRepository() }
     single<MarketRepository> { FirestoreMarketRepository() }
+    single<PurchaseRepository> { FirestorePurchaseRepository() }
     single<NewsRepository> { FirestoreNewsRepository() }
     single<PhotoRepository> { FirebasePhotoRepository(androidContext()) }
     single { SeedRepository() }
@@ -58,11 +62,12 @@ val appModule = module {
     viewModel { AccountDetailsViewModel(get()) }
     viewModel { GamesViewModel(get(), get()) }
     viewModel { GameDetailViewModel(get(), get(), get(), get(), get()) }
-    viewModel { HomeViewModel(get(), get(), get(), get(), get(), get(), get()) }
-    viewModel { MarketViewModel(get(), get()) }
-    viewModel { ListingDetailViewModel(get(), get(), get(), get()) }
+    viewModel { HomeViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { MarketViewModel(get(), get(), get(), get()) }
+    viewModel { ListingDetailViewModel(get(), get(), get(), get(), get(), get()) }
     viewModel { ListingEditViewModel(get(), get(), get(), get()) }
-    viewModel { CartViewModel(get(), get(), get()) }
+    viewModel { CartViewModel(get(), get(), get(), get()) }
+    viewModel { SalesViewModel(get(), get(), get(), get()) }
     viewModel { NewsDetailViewModel(get(), get(), get()) }
     viewModel { NewsEditViewModel(get(), get(), get(), get()) }
     viewModel { NotificationsViewModel(get(), get()) }
