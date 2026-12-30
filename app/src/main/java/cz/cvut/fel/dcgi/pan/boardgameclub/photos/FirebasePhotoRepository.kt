@@ -29,8 +29,12 @@ class FirebasePhotoRepository(
         storage.maxOperationRetryTimeMillis = RETRY_MILLIS
     }
 
-    override suspend fun uploadListingPhoto(uid: String, photo: Uri): String {
-        val file = storage.reference.child("listings/$uid/${UUID.randomUUID()}.jpg")
+    override suspend fun uploadListingPhoto(uid: String, photo: Uri): String = upload("listings/$uid", photo)
+
+    override suspend fun uploadNewsPhoto(uid: String, photo: Uri): String = upload("news/$uid", photo)
+
+    private suspend fun upload(folder: String, photo: Uri): String {
+        val file = storage.reference.child("$folder/${UUID.randomUUID()}.jpg")
         file.putBytes(compress(photo), storageMetadata { contentType = "image/jpeg" }).await()
         return file.downloadUrl.await().toString()
     }

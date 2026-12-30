@@ -24,6 +24,10 @@ data class AppNotification(
 
 interface NewsRepository {
     fun news(): Flow<List<News>>
+    fun news(id: String): Flow<News?>
+    suspend fun save(item: News)
+    fun delete(id: String, onDenied: () -> Unit)
+
     fun notifications(uid: String): Flow<List<AppNotification>>
     fun markRead(uid: String, notificationId: String, onDenied: () -> Unit)
 }
