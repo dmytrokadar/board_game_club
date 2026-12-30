@@ -6,6 +6,7 @@ import com.google.firebase.Timestamp
 import cz.cvut.fel.dcgi.pan.boardgameclub.clubs.Club
 import cz.cvut.fel.dcgi.pan.boardgameclub.clubs.ClubRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.clubs.ClubTable
+import cz.cvut.fel.dcgi.pan.boardgameclub.clubs.OPENING_HOUR
 import cz.cvut.fel.dcgi.pan.boardgameclub.data.toTimestamp
 import cz.cvut.fel.dcgi.pan.boardgameclub.games.Game
 import cz.cvut.fel.dcgi.pan.boardgameclub.games.GameRepository
@@ -35,11 +36,12 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 val DURATIONS = 1..6
+private const val DEFAULT_HOURS = 2
 
 data class ReservationForm(
     val club: Club? = null,
-    val start: LocalDateTime = nextFullHour(),
-    val hours: Int = 2,
+    val start: LocalDateTime = defaultStart(),
+    val hours: Int = DEFAULT_HOURS,
     val table: ClubTable? = null,
     val game: Game? = null,
 ) {
@@ -47,12 +49,24 @@ data class ReservationForm(
     val startAt: Timestamp get() = start.toTimestamp()
     val endAt: Timestamp get() = end.toTimestamp()
 
-    fun canSave(takenTables: Set<Int>): Boolean = club != null && table != null && table.number !in takenTables
+    val inOpeningHours: Boolean get() = start.hour >= OPENING_HOUR && end <= start.nextMidnight()
+
+    fun canSave(takenTables: Set<Int>): Boolean =
+        club != null && table != null && table.number !in takenTables && inOpeningHours
 }
 
 data class ReserveOptions(val clubs: List<Club>, val games: List<Game>)
 
-private fun nextFullHour(): LocalDateTime = LocalDateTime.now().truncatedTo(ChronoUnit.HOURS).plusHours(1)
+private fun LocalDateTime.nextMidnight(): LocalDateTime = toLocalDate().plusDays(1).atStartOfDay()
+
+private fun defaultStart(): LocalDateTime {
+    val next = LocalDateTime.now().truncatedTo(ChronoUnit.HOURS).plusHours(1)
+    return when {
+        next.hour < OPENING_HOUR -> next.withHour(OPENING_HOUR)
+        next.plusHours(DEFAULT_HOURS.toLong()) > next.nextMidnight() -> next.plusDays(1).withHour(OPENING_HOUR)
+        else -> next
+    }
+}
 
 @OptIn(ExperimentalCoroutinesApi::class)
 abstract class ReservationFormViewModel(

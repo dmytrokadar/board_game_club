@@ -1,6 +1,5 @@
 package cz.cvut.fel.dcgi.pan.boardgameclub.reservations
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -9,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -19,8 +19,6 @@ import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material.icons.outlined.TableRestaurant
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -37,18 +35,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cz.cvut.fel.dcgi.pan.boardgameclub.clubs.Club
 import cz.cvut.fel.dcgi.pan.boardgameclub.clubs.ClubTable
-import cz.cvut.fel.dcgi.pan.boardgameclub.data.toLocalDateTime
+import cz.cvut.fel.dcgi.pan.boardgameclub.clubs.OPENING_HOURS
 import cz.cvut.fel.dcgi.pan.boardgameclub.games.Game
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.ClubCard
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.ClubChip
-import cz.cvut.fel.dcgi.pan.boardgameclub.ui.EditButton
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.EmptyView
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.ErrorView
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.Loadable
@@ -64,8 +60,6 @@ import org.koin.androidx.compose.koinViewModel
 private val DATE = DateTimeFormatter.ofPattern("MMMM d", Locale.ENGLISH)
 private val WEEKDAY = DateTimeFormatter.ofPattern("EEEE", Locale.ENGLISH)
 private val TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH)
-
-private val DAY = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.ENGLISH)
 
 private enum class Picker { Club, Date, Time, Table, Game }
 
@@ -94,10 +88,8 @@ fun ReserveScreen(
             } else {
                 Column(modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                     ScreenTitle("Reserve a Table", "Choose a club location, date, time, and table for your next session.")
-                    MyReservations(myReservations, onEdit)
-                    if (myReservations.size >= MAX_RESERVATIONS) {
-                        LimitReached()
-                    } else {
+                    MyReservations(myReservations, loaded.data.clubs, onEdit)
+                    if (myReservations.size < MAX_RESERVATIONS) {
                         ReservationFields(
                             form = form,
                             options = loaded.data,
@@ -122,43 +114,21 @@ fun ReserveScreen(
 }
 
 @Composable
-private fun MyReservations(reservations: List<Reservation>, onEdit: (String) -> Unit) {
+private fun MyReservations(reservations: List<Reservation>, clubs: List<Club>, onEdit: (String) -> Unit) {
     if (reservations.isEmpty()) return
-    val colors = MaterialTheme.colorScheme
-    Card(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-        colors = CardDefaults.cardColors(containerColor = colors.primary, contentColor = colors.onPrimary),
-    ) {
-        SectionTitle("My Reservations", Modifier.padding(top = 8.dp))
-        reservations.forEach { reservation ->
-            ListItem(
-                headlineContent = { Text(reservation.clubName, fontWeight = FontWeight.Bold) },
-                supportingContent = { Text("${reservation.timeText()}   Table ${reservation.tableNumber}") },
-                trailingContent = { EditButton("Edit reservation at ${reservation.clubName}") { onEdit(reservation.id) } },
-                colors = ListItemDefaults.colors(
-                    containerColor = Color.Transparent,
-                    headlineColor = colors.onPrimary,
-                    supportingColor = colors.onPrimary,
-                ),
-                modifier = Modifier.clickable { onEdit(reservation.id) },
-            )
-        }
+    SectionTitle("My Reservations")
+    reservations.forEach { reservation ->
+        ReservationCard(reservation, clubs.find { it.id == reservation.clubId }?.address) { onEdit(reservation.id) }
     }
-}
-
-@Composable
-private fun LimitReached() {
-    Text(
-        "You can have up to $MAX_RESERVATIONS upcoming reservations. Delete one to make a new one",
-        Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-        style = MaterialTheme.typography.bodyLarge,
+    ScreenTitle(
+        "New Reservation",
+        if (reservations.size < MAX_RESERVATIONS) {
+            "You have ${reservations.size} of $MAX_RESERVATIONS reservations"
+        } else {
+            "You can have up to $MAX_RESERVATIONS upcoming reservations. Delete one to make a new one"
+        },
+        Modifier.padding(top = 16.dp),
     )
-}
-
-private fun Reservation.timeText(): String {
-    val start = startAt?.toLocalDateTime() ?: return ""
-    val end = endAt?.toLocalDateTime() ?: return ""
-    return "${start.format(DAY)} ${start.format(TIME)} - ${end.format(TIME)}"
 }
 
 @Composable
@@ -181,14 +151,19 @@ fun ReservationFields(
     PickerRow(
         Icons.Outlined.Storefront,
         form.club?.name ?: "Choose a club",
-        form.club?.let { "${it.address}\n${it.openingHours}" },
+        form.club?.let { "${it.address}\n$OPENING_HOURS" },
     ) { picker = Picker.Club }
 
     SectionTitle("Date")
     PickerRow(Icons.Outlined.CalendarMonth, form.start.format(DATE), form.start.format(WEEKDAY)) { picker = Picker.Date }
 
     SectionTitle("Start Time")
-    PickerRow(Icons.Outlined.Schedule, form.start.format(TIME), "Until ${form.end.format(TIME)}") { picker = Picker.Time }
+    PickerRow(
+        Icons.Outlined.Schedule,
+        form.start.format(TIME),
+        "Until ${form.end.format(TIME)}" + if (form.inOpeningHours) "" else ". Clubs are open $OPENING_HOURS",
+        error = !form.inOpeningHours,
+    ) { picker = Picker.Time }
 
     SectionTitle("Reservation Duration")
     DurationChips(form.hours, onHours)

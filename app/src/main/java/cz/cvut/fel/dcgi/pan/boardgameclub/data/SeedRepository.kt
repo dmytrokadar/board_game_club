@@ -35,9 +35,9 @@ class SeedRepository(private val firestore: FirebaseFirestore = Firebase.firesto
     )
 
     private val clubs = listOf(
-        Club("karlovo", "Gaming Club - Karlovo náměstí", "Karlovo náměstí 13, 120 00 Praha", 50.0760, 14.4181, "Mon-Sun 10:00-23:00", standardTables),
-        Club("dejvice", "Gaming Club - Dejvice", "Technická 1902/2, 166 27 Praha", 50.1029, 14.3923, "Mon-Fri 12:00-24:00", standardTables.take(4)),
-        Club("florenc", "Gaming Club - Florenc", "Křižíkova 4, 186 00 Praha", 50.0907, 14.4396, "Tue-Sun 14:00-23:00", standardTables.take(5)),
+        Club("karlovo", "Gaming Club - Karlovo náměstí", "Karlovo náměstí 13, 120 00 Praha", 50.0760, 14.4181, standardTables),
+        Club("dejvice", "Gaming Club - Dejvice", "Technická 1902/2, 166 27 Praha", 50.1029, 14.3923, standardTables.take(4)),
+        Club("florenc", "Gaming Club - Florenc", "Křižíkova 4, 186 00 Praha", 50.0907, 14.4396, standardTables.take(5)),
     )
 
     private val games = listOf(

@@ -45,6 +45,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import cz.cvut.fel.dcgi.pan.boardgameclub.auth.AuthViewModel
 import cz.cvut.fel.dcgi.pan.boardgameclub.clubs.Club
+import cz.cvut.fel.dcgi.pan.boardgameclub.clubs.OPENING_HOURS
 import cz.cvut.fel.dcgi.pan.boardgameclub.data.toLocalDateTime
 import cz.cvut.fel.dcgi.pan.boardgameclub.reservations.Choice
 import cz.cvut.fel.dcgi.pan.boardgameclub.reservations.ChoiceDialog
@@ -159,7 +160,7 @@ private fun GameDetail(
             ClubListItem(
                 title = club.name,
                 line1 = club.address,
-                line2 = club.openingHours,
+                line2 = OPENING_HOURS,
                 imageUrl = null,
                 onClick = { onOpenMap(club.id) },
             ) {
@@ -191,7 +192,7 @@ private fun BorrowButton(game: Game, clubs: List<Club>, saving: Boolean, onBorro
     if (choosing) {
         ChoiceDialog(
             title = "Where will you pick it up?",
-            choices = clubs.map { Choice(it.id, it.name, it.openingHours, selected = false) },
+            choices = clubs.map { Choice(it.id, it.name, OPENING_HOURS, selected = false) },
             onChoose = onBorrow,
             onDismiss = { choosing = false },
         )
