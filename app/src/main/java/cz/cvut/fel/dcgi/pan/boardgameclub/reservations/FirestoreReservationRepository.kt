@@ -19,6 +19,7 @@ class FirestoreReservationRepository(firestore: FirebaseFirestore = Firebase.fir
         reservations.whereEqualTo("clubId", clubId).asFlow()
 
     override suspend fun reserve(reservation: Reservation) {
+        requireBelowLimit(reservation.userId)
         requireFreeTable(reservation)
         reservations.add(reservation).await()
     }
@@ -30,6 +31,15 @@ class FirestoreReservationRepository(firestore: FirebaseFirestore = Firebase.fir
 
     override fun delete(id: String, onDenied: () -> Unit) {
         reservations.document(id).delete().addOnFailureListener { onDenied() }
+    }
+
+    private suspend fun requireBelowLimit(uid: String) {
+        val mine = reservations
+            .whereEqualTo("userId", uid)
+            .get(Source.SERVER)
+            .await()
+            .toObjects(Reservation::class.java)
+        if (mine.count { it.isUpcoming() } >= MAX_RESERVATIONS) throw ReservationLimitException()
     }
 
     private suspend fun requireFreeTable(reservation: Reservation) {

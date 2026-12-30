@@ -235,6 +235,7 @@ private fun ClubNavigation(authVm: AuthViewModel) {
                                 launchSingleTop = true
                                 restoreState = true
                             }
+                            navController.popBackStack<ReservationEditRoute>(inclusive = true)
                         }
                     },
                     icon = { Icon(item.icon, null) },

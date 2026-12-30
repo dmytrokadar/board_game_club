@@ -1,5 +1,6 @@
 package cz.cvut.fel.dcgi.pan.boardgameclub.reservations
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -14,11 +15,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Casino
-import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material.icons.outlined.TableRestaurant
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -27,7 +29,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,6 +37,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -46,6 +48,7 @@ import cz.cvut.fel.dcgi.pan.boardgameclub.data.toLocalDateTime
 import cz.cvut.fel.dcgi.pan.boardgameclub.games.Game
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.ClubCard
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.ClubChip
+import cz.cvut.fel.dcgi.pan.boardgameclub.ui.EditButton
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.EmptyView
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.ErrorView
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.Loadable
@@ -63,8 +66,6 @@ private val WEEKDAY = DateTimeFormatter.ofPattern("EEEE", Locale.ENGLISH)
 private val TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH)
 
 private val DAY = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.ENGLISH)
-
-private const val COLLAPSED_COUNT = 2
 
 private enum class Picker { Club, Date, Time, Table, Game }
 
@@ -94,22 +95,26 @@ fun ReserveScreen(
                 Column(modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                     ScreenTitle("Reserve a Table", "Choose a club location, date, time, and table for your next session.")
                     MyReservations(myReservations, onEdit)
-                    ReservationFields(
-                        form = form,
-                        options = loaded.data,
-                        takenTables = takenTables,
-                        onClub = vm::onClub,
-                        onDate = vm::onDate,
-                        onTime = vm::onTime,
-                        onHours = vm::onHours,
-                        onTable = vm::onTable,
-                        onGame = vm::onGame,
-                    )
-                    Button(
-                        onClick = vm::confirm,
-                        enabled = !saving && form.canSave(takenTables),
-                        modifier = Modifier.fillMaxWidth().padding(16.dp).height(48.dp),
-                    ) { Text(if (saving) "Saving..." else "Confirm Reservation") }
+                    if (myReservations.size >= MAX_RESERVATIONS) {
+                        LimitReached()
+                    } else {
+                        ReservationFields(
+                            form = form,
+                            options = loaded.data,
+                            takenTables = takenTables,
+                            onClub = vm::onClub,
+                            onDate = vm::onDate,
+                            onTime = vm::onTime,
+                            onHours = vm::onHours,
+                            onTable = vm::onTable,
+                            onGame = vm::onGame,
+                        )
+                        Button(
+                            onClick = vm::confirm,
+                            enabled = !saving && form.canSave(takenTables),
+                            modifier = Modifier.fillMaxWidth().padding(16.dp).height(48.dp),
+                        ) { Text(if (saving) "Saving..." else "Confirm Reservation") }
+                    }
                 }
             }
         }
@@ -119,26 +124,35 @@ fun ReserveScreen(
 @Composable
 private fun MyReservations(reservations: List<Reservation>, onEdit: (String) -> Unit) {
     if (reservations.isEmpty()) return
-    var showAll by rememberSaveable { mutableStateOf(false) }
-    SectionTitle("My Reservations")
-    reservations.take(if (showAll) reservations.size else COLLAPSED_COUNT).forEach { reservation ->
-        ClubCard(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-            onClick = { onEdit(reservation.id) },
-        ) {
+    val colors = MaterialTheme.colorScheme
+    Card(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        colors = CardDefaults.cardColors(containerColor = colors.primary, contentColor = colors.onPrimary),
+    ) {
+        SectionTitle("My Reservations", Modifier.padding(top = 8.dp))
+        reservations.forEach { reservation ->
             ListItem(
                 headlineContent = { Text(reservation.clubName, fontWeight = FontWeight.Bold) },
-                supportingContent = { Text("${reservation.timeText()}\nTable ${reservation.tableNumber}") },
-                trailingContent = { Icon(Icons.Outlined.Edit, "Edit reservation", tint = MaterialTheme.colorScheme.primary) },
-                colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+                supportingContent = { Text("${reservation.timeText()}   Table ${reservation.tableNumber}") },
+                trailingContent = { EditButton("Edit reservation at ${reservation.clubName}") { onEdit(reservation.id) } },
+                colors = ListItemDefaults.colors(
+                    containerColor = Color.Transparent,
+                    headlineColor = colors.onPrimary,
+                    supportingColor = colors.onPrimary,
+                ),
+                modifier = Modifier.clickable { onEdit(reservation.id) },
             )
         }
     }
-    if (reservations.size > COLLAPSED_COUNT) {
-        TextButton({ showAll = !showAll }, Modifier.padding(horizontal = 8.dp)) {
-            Text(if (showAll) "Show less" else "Show all (${reservations.size})")
-        }
-    }
+}
+
+@Composable
+private fun LimitReached() {
+    Text(
+        "You can have up to $MAX_RESERVATIONS upcoming reservations. Delete one to make a new one",
+        Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        style = MaterialTheme.typography.bodyLarge,
+    )
 }
 
 private fun Reservation.timeText(): String {
