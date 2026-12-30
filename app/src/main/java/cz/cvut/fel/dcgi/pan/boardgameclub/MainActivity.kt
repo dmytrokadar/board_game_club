@@ -54,6 +54,8 @@ import cz.cvut.fel.dcgi.pan.boardgameclub.market.ListingDetailScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.market.ListingEditScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.market.MarketScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.news.HomeScreen
+import cz.cvut.fel.dcgi.pan.boardgameclub.news.NewsDetailScreen
+import cz.cvut.fel.dcgi.pan.boardgameclub.news.NewsEditScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.news.NotificationsScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.reservations.EditReservationScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.reservations.ReserveScreen
@@ -141,6 +143,8 @@ private fun ClubNavigation(authVm: AuthViewModel) {
                 HomeScreen(
                     authVm,
                     tabBar,
+                    onOpenNews = { navController.navigate(NewsDetailRoute(it)) },
+                    onEditNews = { navController.navigate(NewsEditRoute(it)) },
                     onEditReservation = { navController.navigate(ReservationEditRoute(it)) },
                     onOpenGame = { navController.navigate(GameDetailRoute(it)) },
                     onOpenListing = { navController.navigate(ListingDetailRoute(it)) },
@@ -188,7 +192,12 @@ private fun ClubNavigation(authVm: AuthViewModel) {
                     },
                 )
             }
-            composable<NewsEditRoute> { EmptyScreen(detailBar) }
+            composable<NewsDetailRoute> {
+                NewsDetailScreen(detailBar, onOpenMap = { navController.navigate(MapRoute(it)) })
+            }
+            composable<NewsEditRoute> {
+                NewsEditScreen(authVm, detailBar, onDone = { navController.popBackStack() })
+            }
             composable<ReservationEditRoute> {
                 EditReservationScreen(detailBar, onDone = { navController.popBackStack() })
             }

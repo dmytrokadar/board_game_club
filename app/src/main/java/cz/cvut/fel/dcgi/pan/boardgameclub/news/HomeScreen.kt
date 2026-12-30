@@ -45,6 +45,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.google.firebase.Timestamp
@@ -64,6 +65,8 @@ import java.time.format.FormatStyle
 fun HomeScreen(
     authVm: AuthViewModel,
     topBar: @Composable () -> Unit,
+    onOpenNews: (String) -> Unit,
+    onEditNews: (String?) -> Unit,
     onEditReservation: (String) -> Unit,
     onOpenGame: (String) -> Unit,
     onOpenListing: (String) -> Unit,
@@ -84,8 +87,11 @@ fun HomeScreen(
         reservations = reservations,
         collection = collection,
         products = products,
+        admin = profile?.admin == true,
         snackbar = snackbar,
         topBar = topBar,
+        onOpenNews = onOpenNews,
+        onEditNews = onEditNews,
         onEditReservation = onEditReservation,
         onOpenGame = onOpenGame,
         onFavourite = { id, favourite -> profile?.let { vm.setFavorite(it.uid, id, favourite) } },
@@ -100,8 +106,11 @@ fun HomeContent(
     reservations: Loadable<List<ReservationItem>>,
     collection: Loadable<List<Game>>,
     products: Loadable<List<Listing>>,
+    admin: Boolean,
     snackbar: SnackbarHostState,
     topBar: @Composable () -> Unit,
+    onOpenNews: (String) -> Unit,
+    onEditNews: (String?) -> Unit,
     onEditReservation: (String) -> Unit,
     onOpenGame: (String) -> Unit,
     onFavourite: (String, Boolean) -> Unit,
@@ -111,7 +120,7 @@ fun HomeContent(
     Scaffold(topBar = topBar, snackbarHost = { SnackbarHost(snackbar) }) { pad ->
         LazyColumn(Modifier.padding(pad), contentPadding = PaddingValues(bottom = 16.dp)) {
             item { SectionTitle("Club News") }
-            item { NewsCarousel(news) }
+            item { NewsCarousel(news, admin, onOpenNews, onEditNews) }
 
             item { SectionTitle("My Reservations") }
             section(reservations, "You have no upcoming reservations") { item ->
@@ -197,12 +206,17 @@ private fun SectionHint(text: String) {
 }
 
 @Composable
-private fun NewsCarousel(news: Loadable<List<News>>) {
+private fun NewsCarousel(
+    news: Loadable<List<News>>,
+    admin: Boolean,
+    onOpen: (String) -> Unit,
+    onEdit: (String?) -> Unit,
+) {
     when (news) {
         Loadable.Loading -> SectionProgress()
         is Loadable.Failed -> SectionHint("Could not load news. Check your connection")
         is Loadable.Ready -> {
-            if (news.data.isEmpty()) {
+            if (news.data.isEmpty() && !admin) {
                 SectionHint("No club news yet")
                 return
             }
@@ -213,8 +227,16 @@ private fun NewsCarousel(news: Loadable<List<News>>) {
                 contentPadding = PaddingValues(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                if (admin) {
+                    item { AddNewsCard({ onEdit(null) }, Modifier.fillParentMaxWidth(0.85f)) }
+                }
                 items(news.data, key = { it.id }) { item ->
-                    NewsCard(item, Modifier.fillParentMaxWidth(0.85f))
+                    Box(Modifier.fillParentMaxWidth(0.85f)) {
+                        NewsCard(item, { onOpen(item.id) }, Modifier.fillMaxWidth())
+                        if (admin) {
+                            EditBadge("Edit ${item.title}", { onEdit(item.id) }, Modifier.align(Alignment.BottomEnd))
+                        }
+                    }
                 }
             }
         }
@@ -222,10 +244,37 @@ private fun NewsCarousel(news: Loadable<List<News>>) {
 }
 
 @Composable
-private fun NewsCard(news: News, modifier: Modifier) {
+private fun AddNewsCard(onClick: () -> Unit, modifier: Modifier) {
+    Card(
+        onClick,
+        modifier.height(160.dp),
+        shape = RoundedCornerShape(28.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+    ) {
+        Column(
+            Modifier.fillMaxSize().padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+        ) {
+            val red = MaterialTheme.colorScheme.primary
+            Text("Add News", color = red, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(
+                "Add information about events, club news, and more",
+                style = MaterialTheme.typography.bodySmall,
+                fontSize = 11.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Icon(Icons.Outlined.AddCircleOutline, null, Modifier.size(28.dp), tint = red)
+        }
+    }
+}
+
+@Composable
+private fun NewsCard(news: News, onClick: () -> Unit, modifier: Modifier) {
     val hasImage = !news.imageUrl.isNullOrBlank()
     val textColor = if (hasImage) Color.White else MaterialTheme.colorScheme.onSurface
     Card(
+        onClick,
         modifier.height(160.dp),
         shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest),
