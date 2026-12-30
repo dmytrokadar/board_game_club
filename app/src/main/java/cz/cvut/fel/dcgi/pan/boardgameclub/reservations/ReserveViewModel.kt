@@ -1,7 +1,6 @@
 package cz.cvut.fel.dcgi.pan.boardgameclub.reservations
 
 import androidx.lifecycle.viewModelScope
-import com.google.firebase.Timestamp
 import cz.cvut.fel.dcgi.pan.boardgameclub.auth.AuthRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.auth.AuthState
 import cz.cvut.fel.dcgi.pan.boardgameclub.clubs.ClubRepository
@@ -33,10 +32,7 @@ class ReserveViewModel(
         .flatMapLatest { state ->
             if (state is AuthState.SignedIn) reservations.myReservations(state.uid) else flowOf(emptyList())
         }
-        .map { all ->
-            val now = Timestamp.now()
-            all.filter { (it.endAt ?: now) > now }.sortedBy { it.startAt }
-        }
+        .map { all -> all.filter { it.isUpcoming() }.sortedBy { it.startAt } }
         .catch {
             emit(emptyList())
             _messages.emit("Could not load your reservations.")

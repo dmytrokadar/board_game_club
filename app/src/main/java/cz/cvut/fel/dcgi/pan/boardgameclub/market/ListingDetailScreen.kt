@@ -1,8 +1,5 @@
 package cz.cvut.fel.dcgi.pan.boardgameclub.market
 
-import android.content.ActivityNotFoundException
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -19,7 +16,6 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material.icons.outlined.SentimentSatisfied
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -34,7 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -45,6 +40,7 @@ import cz.cvut.fel.dcgi.pan.boardgameclub.account.UserProfile
 import cz.cvut.fel.dcgi.pan.boardgameclub.auth.AuthViewModel
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.ClubCard
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.ClubListItem
+import cz.cvut.fel.dcgi.pan.boardgameclub.ui.EditButton
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.EmptyView
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.ErrorView
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.Loadable
@@ -59,7 +55,6 @@ fun ListingDetailScreen(
     onEdit: (String) -> Unit,
     vm: ListingDetailViewModel = koinViewModel(),
 ) {
-    val context = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
     val state by vm.state.collectAsStateWithLifecycle()
     val profile by authVm.profile.collectAsStateWithLifecycle()
@@ -73,13 +68,7 @@ fun ListingDetailScreen(
         topBar = topBar,
         onEdit = onEdit,
         onCart = { inCart -> profile?.let { vm.setInCart(it.uid, inCart) } },
-        onCall = { phone ->
-            try {
-                context.startActivity(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", phone, null)))
-            } catch (_: ActivityNotFoundException) {
-                vm.onDialerMissing()
-            }
-        },
+        onCall = rememberDialer(vm::onDialerMissing),
     )
 }
 
@@ -130,10 +119,13 @@ private fun ListingDetail(
                     }
                     when (profile?.uid) {
                         null -> Unit
-                        listing.sellerId -> IconButton({ onEdit(listing.id) }) {
-                            Icon(Icons.Outlined.Edit, "Edit ${listing.title}", tint = MaterialTheme.colorScheme.primary)
+                        listing.sellerId -> EditButton("Edit ${listing.title}") { onEdit(listing.id) }
+                        else -> {
+                            val inCart = listing.id in profile.cartListingIds
+                            if (inCart || detail.ordered || listing.status == Listing.STATUS_ACTIVE) {
+                                CartButton(listing.title, inCart, detail.ordered, onCart)
+                            }
                         }
-                        else -> CartButton(listing.title, listing.id in profile.cartListingIds, onCart)
                     }
                 }
                 val photo = listing.photoUrls.firstOrNull()
@@ -141,7 +133,11 @@ private fun ListingDetail(
                     AsyncImage(photo, null, Modifier.fillMaxWidth().height(188.dp), contentScale = ContentScale.Crop)
                 }
                 Column(Modifier.padding(start = 16.dp, end = 16.dp, top = if (photo == null) 0.dp else 12.dp, bottom = 12.dp)) {
-                    Text("${listing.price} CZK", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(
+                        listOfNotNull("${listing.price} CZK", listing.statusText()).joinToString(" • "),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
                     if (listing.description.isNotBlank()) {
                         Text(
                             listing.description,

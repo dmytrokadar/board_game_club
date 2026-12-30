@@ -126,6 +126,8 @@ abstract class ReservationFormViewModel(
                 throw e
             } catch (e: TableTakenException) {
                 _messages.tryEmit("Table ${table.number} is already reserved at that time. Choose another table or time.")
+            } catch (e: ReservationLimitException) {
+                _messages.tryEmit("You can have up to $MAX_RESERVATIONS upcoming reservations.")
             } catch (e: Exception) {
                 _messages.tryEmit("Could not save the reservation. Check your connection and try again.")
             } finally {

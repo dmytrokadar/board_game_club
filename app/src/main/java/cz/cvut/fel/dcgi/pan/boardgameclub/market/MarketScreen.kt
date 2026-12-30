@@ -14,12 +14,12 @@ import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -32,6 +32,7 @@ import cz.cvut.fel.dcgi.pan.boardgameclub.games.ALL_GENRES
 import cz.cvut.fel.dcgi.pan.boardgameclub.games.GenreChips
 import cz.cvut.fel.dcgi.pan.boardgameclub.games.SearchField
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.ClubListItem
+import cz.cvut.fel.dcgi.pan.boardgameclub.ui.EditButton
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.EmptyView
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.ErrorView
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.Loadable
@@ -50,6 +51,7 @@ fun MarketScreen(
 ) {
     val snackbar = remember { SnackbarHostState() }
     val listings by vm.listings.collectAsStateWithLifecycle()
+    val ordered by vm.ordered.collectAsStateWithLifecycle()
     val query by vm.query.collectAsStateWithLifecycle()
     val genre by vm.genre.collectAsStateWithLifecycle()
     val profile by authVm.profile.collectAsStateWithLifecycle()
@@ -62,6 +64,7 @@ fun MarketScreen(
         genre = genre,
         uid = profile?.uid,
         cart = profile?.cartListingIds.orEmpty().toSet(),
+        ordered = ordered,
         snackbar = snackbar,
         topBar = topBar,
         onQuery = vm::onQuery,
@@ -79,6 +82,7 @@ fun MarketContent(
     genre: String,
     uid: String?,
     cart: Set<String>,
+    ordered: Set<String>,
     snackbar: SnackbarHostState,
     topBar: @Composable () -> Unit,
     onQuery: (String) -> Unit,
@@ -125,11 +129,9 @@ fun MarketContent(
                             onClick = { onOpen(listing.id) },
                         ) {
                             if (listing.sellerId == uid) {
-                                IconButton({ onEdit(listing.id) }) {
-                                    Icon(Icons.Outlined.Edit, "Edit ${listing.title}", tint = MaterialTheme.colorScheme.primary)
-                                }
+                                EditButton("Edit ${listing.title}") { onEdit(listing.id) }
                             } else {
-                                CartButton(listing.title, listing.id in cart) { onCart(listing.id, it) }
+                                CartButton(listing.title, listing.id in cart, listing.id in ordered) { onCart(listing.id, it) }
                             }
                         }
                     }
@@ -149,7 +151,11 @@ private fun NoListings(filtered: Boolean) {
 }
 
 @Composable
-fun CartButton(title: String, inCart: Boolean, onChange: (Boolean) -> Unit) {
+fun CartButton(title: String, inCart: Boolean, ordered: Boolean, onChange: (Boolean) -> Unit) {
+    if (ordered) {
+        Text("Ordered", Modifier.padding(horizontal = 12.dp), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        return
+    }
     IconToggleButton(checked = inCart, onCheckedChange = onChange) {
         Icon(
             Icons.Outlined.ShoppingCart,

@@ -1,5 +1,6 @@
 package cz.cvut.fel.dcgi.pan.boardgameclub.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,11 +10,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -91,10 +97,13 @@ fun ClubListItem(
     imageUrl: String?,
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
+    leading: @Composable () -> Unit = {},
+    footer: @Composable () -> Unit = {},
     trailing: @Composable () -> Unit = {},
 ) {
     ClubCard(modifier.padding(horizontal = 16.dp, vertical = 4.dp), onClick) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            leading()
             Thumbnail(imageUrl, null)
             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                 Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -107,5 +116,20 @@ fun ClubListItem(
             }
             trailing()
         }
+        footer()
     }
+}
+
+@Composable
+fun EditButton(description: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    OutlinedIconButton(
+        onClick = onClick,
+        modifier = modifier,
+        colors = IconButtonDefaults.outlinedIconButtonColors(
+            containerColor = colors.surfaceContainerLowest,
+            contentColor = colors.primary,
+        ),
+        border = BorderStroke(1.dp, colors.outlineVariant),
+    ) { Icon(Icons.Outlined.Edit, description) }
 }

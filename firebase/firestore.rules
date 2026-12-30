@@ -52,8 +52,10 @@ service cloud.firestore {
 
     match /purchaseRequests/{id} {
       allow read: if signedIn() && (resource.data.buyerId == me() || resource.data.sellerId == me());
-      allow create: if signedIn() && request.resource.data.buyerId == me();
-      allow update: if signedIn() && resource.data.sellerId == me();
+      allow create: if signedIn() && request.resource.data.buyerId == me() && request.resource.data.status == "pending";
+      allow update: if signedIn() && resource.data.sellerId == me()
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status"]);
+      allow delete: if signedIn() && resource.data.buyerId == me();
     }
   }
 }

@@ -1,10 +1,12 @@
 package cz.cvut.fel.dcgi.pan.boardgameclub.news
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -15,22 +17,20 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.AddCircleOutline
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -52,14 +52,15 @@ import com.google.firebase.Timestamp
 import cz.cvut.fel.dcgi.pan.boardgameclub.auth.AuthViewModel
 import cz.cvut.fel.dcgi.pan.boardgameclub.games.FavouriteButton
 import cz.cvut.fel.dcgi.pan.boardgameclub.games.Game
-import cz.cvut.fel.dcgi.pan.boardgameclub.market.Listing
+import cz.cvut.fel.dcgi.pan.boardgameclub.market.statusText
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.ClubListItem
+import cz.cvut.fel.dcgi.pan.boardgameclub.ui.EditButton
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.Loadable
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.SectionTitle
-import org.koin.androidx.compose.koinViewModel
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun HomeScreen(
@@ -71,6 +72,7 @@ fun HomeScreen(
     onOpenGame: (String) -> Unit,
     onOpenListing: (String) -> Unit,
     onEditListing: (String?) -> Unit,
+    onOpenSales: () -> Unit,
     vm: HomeViewModel = koinViewModel(),
 ) {
     val snackbar = remember { SnackbarHostState() }
@@ -97,6 +99,7 @@ fun HomeScreen(
         onFavourite = { id, favourite -> profile?.let { vm.setFavorite(it.uid, id, favourite) } },
         onOpenListing = onOpenListing,
         onEditListing = onEditListing,
+        onOpenSales = onOpenSales,
     )
 }
 
@@ -105,7 +108,7 @@ fun HomeContent(
     news: Loadable<List<News>>,
     reservations: Loadable<List<ReservationItem>>,
     collection: Loadable<List<Game>>,
-    products: Loadable<List<Listing>>,
+    products: Loadable<List<ProductItem>>,
     admin: Boolean,
     snackbar: SnackbarHostState,
     topBar: @Composable () -> Unit,
@@ -116,6 +119,7 @@ fun HomeContent(
     onFavourite: (String, Boolean) -> Unit,
     onOpenListing: (String) -> Unit,
     onEditListing: (String?) -> Unit,
+    onOpenSales: () -> Unit,
 ) {
     Scaffold(topBar = topBar, snackbarHost = { SnackbarHost(snackbar) }) { pad ->
         LazyColumn(Modifier.padding(pad), contentPadding = PaddingValues(bottom = 16.dp)) {
@@ -125,14 +129,14 @@ fun HomeContent(
             item { SectionTitle("My Reservations") }
             section(reservations, "You have no upcoming reservations") { item ->
                 val r = item.reservation
-                EditableItem("Edit reservation at ${r.clubName}", { onEditReservation(r.id) }) {
-                    ClubListItem(
-                        title = r.clubName,
-                        line1 = item.address.ifBlank { null },
-                        line2 = reservationTime(r.startAt, r.endAt, r.tableNumber),
-                        imageUrl = null,
-                        onClick = { onEditReservation(r.id) },
-                    )
+                ClubListItem(
+                    title = r.clubName,
+                    line1 = item.address.ifBlank { null },
+                    line2 = reservationTime(r.startAt, r.endAt, r.tableNumber),
+                    imageUrl = null,
+                    onClick = { onEditReservation(r.id) },
+                ) {
+                    EditButton("Edit reservation at ${r.clubName}") { onEditReservation(r.id) }
                 }
             }
 
@@ -150,15 +154,17 @@ fun HomeContent(
             }
 
             item { SectionTitle("My Products") }
-            section(products, "You are not selling any games yet") { listing ->
-                EditableItem("Edit ${listing.title}", { onEditListing(listing.id) }) {
-                    ClubListItem(
-                        title = listing.title,
-                        line1 = "${listing.price} CZK",
-                        line2 = listing.genre,
-                        imageUrl = listing.photoUrls.firstOrNull(),
-                        onClick = { onOpenListing(listing.id) },
-                    )
+            item { SalesCard((products as? Loadable.Ready)?.data.orEmpty().sumOf { it.newOrders }, onOpenSales) }
+            section(products, "You are not selling any games yet") { item ->
+                val listing = item.listing
+                ClubListItem(
+                    title = listing.title,
+                    line1 = "${listing.price} CZK",
+                    line2 = productStatus(item),
+                    imageUrl = listing.photoUrls.firstOrNull(),
+                    onClick = { onOpenListing(listing.id) },
+                ) {
+                    EditButton("Edit ${listing.title}") { onEditListing(listing.id) }
                 }
             }
             item {
@@ -169,6 +175,28 @@ fun HomeContent(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun SalesCard(newOrders: Int, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Card(
+        onClick,
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = if (newOrders > 0) colors.primary else colors.surfaceContainerLowest,
+            contentColor = if (newOrders > 0) colors.onPrimary else colors.onSurface,
+        ),
+    ) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Outlined.Sell, null)
+            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                Text("My Sales", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(if (newOrders > 0) ordersText(newOrders) else "No new orders", style = MaterialTheme.typography.bodyMedium)
+            }
+            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null)
         }
     }
 }
@@ -234,7 +262,7 @@ private fun NewsCarousel(
                     Box(Modifier.fillParentMaxWidth(0.85f)) {
                         NewsCard(item, { onOpen(item.id) }, Modifier.fillMaxWidth())
                         if (admin) {
-                            EditBadge("Edit ${item.title}", { onEdit(item.id) }, Modifier.align(Alignment.BottomEnd))
+                            EditButton("Edit ${item.title}", Modifier.align(Alignment.TopEnd).padding(8.dp)) { onEdit(item.id) }
                         }
                     }
                 }
@@ -312,23 +340,6 @@ private fun NewsCard(news: News, onClick: () -> Unit, modifier: Modifier) {
     }
 }
 
-@Composable
-private fun EditableItem(description: String, onEdit: () -> Unit, content: @Composable () -> Unit) {
-    Box(Modifier.fillMaxWidth()) {
-        content()
-        EditBadge(description, onEdit, Modifier.align(Alignment.BottomEnd).padding(end = 2.dp))
-    }
-}
-
-@Composable
-private fun EditBadge(description: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Surface(modifier.size(44.dp), shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerLowest, shadowElevation = 3.dp) {
-        IconButton(onClick) {
-            Icon(Icons.Outlined.Edit, description, tint = MaterialTheme.colorScheme.primary)
-        }
-    }
-}
-
 private val dayFormat = DateTimeFormatter.ofPattern("EEE, MMM d")
 private val timeFormat = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
 
@@ -339,3 +350,8 @@ private fun reservationTime(start: Timestamp?, end: Timestamp?, table: Int): Str
     val hours = if (to == null) timeFormat.format(from) else "${timeFormat.format(from)} - ${timeFormat.format(to)}"
     return "${dayFormat.format(from)}   $hours   Table $table"
 }
+
+private fun productStatus(item: ProductItem): String =
+    item.listing.statusText() ?: if (item.newOrders > 0) ordersText(item.newOrders) else item.listing.genre
+
+private fun ordersText(count: Int): String = if (count == 1) "1 new order" else "$count new orders"

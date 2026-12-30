@@ -49,11 +49,12 @@ import cz.cvut.fel.dcgi.pan.boardgameclub.events.EventDetailScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.events.EventsScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.games.GameDetailScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.games.GamesScreen
+import cz.cvut.fel.dcgi.pan.boardgameclub.map.ClubMapScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.market.CartScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.market.ListingDetailScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.market.ListingEditScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.market.MarketScreen
-import cz.cvut.fel.dcgi.pan.boardgameclub.map.ClubMapScreen
+import cz.cvut.fel.dcgi.pan.boardgameclub.market.SalesScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.news.HomeScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.news.NewsDetailScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.news.NewsEditScreen
@@ -149,6 +150,7 @@ private fun ClubNavigation(authVm: AuthViewModel) {
                     onOpenGame = { navController.navigate(GameDetailRoute(it)) },
                     onOpenListing = { navController.navigate(ListingDetailRoute(it)) },
                     onEditListing = { navController.navigate(ListingEditRoute(it)) },
+                    onOpenSales = { navController.navigate(SalesRoute) },
                 )
             }
             composable<MarketRoute> {
@@ -204,6 +206,9 @@ private fun ClubNavigation(authVm: AuthViewModel) {
             composable<CartRoute> {
                 CartScreen(detailBar, onOpen = { navController.navigate(ListingDetailRoute(it)) })
             }
+            composable<SalesRoute> {
+                SalesScreen(detailBar, onOpen = { navController.navigate(ListingDetailRoute(it)) })
+            }
             composable<NotificationsRoute> { NotificationsScreen(detailBar) }
             composable<AccountRoute> {
                 AccountScreen(
@@ -222,11 +227,15 @@ private fun ClubNavigation(authVm: AuthViewModel) {
                 NavigationBarItem(
                     selected = index == selected,
                     onClick = {
-                        selected = index
-                        navController.navigate(item.route) {
-                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
+                        val reselected = index == selected && navController.popBackStack(item.route, inclusive = false)
+                        if (!reselected) {
+                            selected = index
+                            navController.navigate(item.route) {
+                                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                            navController.popBackStack<ReservationEditRoute>(inclusive = true)
                         }
                     },
                     icon = { Icon(item.icon, null) },

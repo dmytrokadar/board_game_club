@@ -11,6 +11,8 @@ import cz.cvut.fel.dcgi.pan.boardgameclub.games.Game
 import cz.cvut.fel.dcgi.pan.boardgameclub.games.GameRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.market.Listing
 import cz.cvut.fel.dcgi.pan.boardgameclub.market.MarketRepository
+import cz.cvut.fel.dcgi.pan.boardgameclub.market.PurchaseRepository
+import cz.cvut.fel.dcgi.pan.boardgameclub.market.PurchaseRequest
 import cz.cvut.fel.dcgi.pan.boardgameclub.reservations.Reservation
 import cz.cvut.fel.dcgi.pan.boardgameclub.reservations.ReservationRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.Loadable
@@ -27,6 +29,8 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 
+data class ProductItem(val listing: Listing, val newOrders: Int)
+
 data class ReservationItem(val reservation: Reservation, val address: String)
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -36,6 +40,7 @@ class HomeViewModel(
     reservationRepository: ReservationRepository,
     clubs: ClubRepository,
     market: MarketRepository,
+    purchases: PurchaseRepository,
     private val users: UserRepository,
     auth: AuthRepository,
 ) : ViewModel() {
@@ -62,8 +67,15 @@ class HomeViewModel(
         }
     }
 
-    val products: StateFlow<Loadable<List<Listing>>> = forUser { id ->
-        market.myListings(id).map { list -> list.sortedByDescending { it.createdAt } }
+    val products: StateFlow<Loadable<List<ProductItem>>> = forUser { id ->
+        combine(market.myListings(id), purchases.receivedRequests(id)) { list, requests ->
+            val pending = requests.filter { it.status == PurchaseRequest.STATUS_PENDING }
+            list.sortedByDescending { it.createdAt }
+                .map { listing ->
+                    val active = listing.status == Listing.STATUS_ACTIVE
+                    ProductItem(listing, if (active) pending.count { it.listingId == listing.id } else 0)
+                }
+        }
     }
 
     fun setFavorite(uid: String, gameId: String, favorite: Boolean) =
