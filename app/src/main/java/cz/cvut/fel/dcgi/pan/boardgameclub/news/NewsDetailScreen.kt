@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import cz.cvut.fel.dcgi.pan.boardgameclub.clubs.OPENING_HOURS
 import cz.cvut.fel.dcgi.pan.boardgameclub.data.toLocalDateTime
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.ClubCard
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.ClubListItem
@@ -92,7 +93,7 @@ private fun NewsDetail(detail: NewsDetailUiState, onOpenMap: (String) -> Unit, m
         }
         detail.club?.let { club ->
             SectionTitle("Where")
-            ClubListItem(club.name, club.address, club.openingHours, null, onClick = { onOpenMap(club.id) }) {
+            ClubListItem(club.name, club.address, OPENING_HOURS, null, onClick = { onOpenMap(club.id) }) {
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Show ${club.name} on the map")
             }
         }

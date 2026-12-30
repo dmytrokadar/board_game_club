@@ -46,6 +46,7 @@ import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.google.maps.android.compose.rememberUpdatedMarkerState
 import cz.cvut.fel.dcgi.pan.boardgameclub.clubs.Club
+import cz.cvut.fel.dcgi.pan.boardgameclub.clubs.OPENING_HOURS
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.ClubCard
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.EmptyView
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.ErrorView
@@ -178,7 +179,7 @@ private fun SelectedClubCard(club: Club, onNavigate: () -> Unit, modifier: Modif
             Text(club.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(club.address, style = MaterialTheme.typography.bodyMedium)
             Text(
-                club.openingHours,
+                OPENING_HOURS,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

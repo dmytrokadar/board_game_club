@@ -3,13 +3,15 @@ package cz.cvut.fel.dcgi.pan.boardgameclub.clubs
 import com.google.firebase.firestore.DocumentId
 import kotlinx.coroutines.flow.Flow
 
+const val OPENING_HOUR = 9
+const val OPENING_HOURS = "9:00-24:00"
+
 data class Club(
     @DocumentId val id: String = "",
     val name: String = "",
     val address: String = "",
     val lat: Double = 0.0,
     val lng: Double = 0.0,
-    val openingHours: String = "",
     val tables: List<ClubTable> = emptyList(),
 )
 

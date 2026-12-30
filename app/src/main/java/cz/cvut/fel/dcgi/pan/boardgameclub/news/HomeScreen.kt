@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.AddCircleOutline
@@ -48,18 +47,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
-import com.google.firebase.Timestamp
 import cz.cvut.fel.dcgi.pan.boardgameclub.auth.AuthViewModel
 import cz.cvut.fel.dcgi.pan.boardgameclub.games.FavouriteButton
 import cz.cvut.fel.dcgi.pan.boardgameclub.games.Game
 import cz.cvut.fel.dcgi.pan.boardgameclub.market.statusText
+import cz.cvut.fel.dcgi.pan.boardgameclub.reservations.ReservationCard
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.ClubListItem
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.EditButton
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.Loadable
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.SectionTitle
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
@@ -128,16 +124,7 @@ fun HomeContent(
 
             item { SectionTitle("My Reservations") }
             section(reservations, "You have no upcoming reservations") { item ->
-                val r = item.reservation
-                ClubListItem(
-                    title = r.clubName,
-                    line1 = item.address.ifBlank { null },
-                    line2 = reservationTime(r.startAt, r.endAt, r.tableNumber),
-                    imageUrl = null,
-                    onClick = { onEditReservation(r.id) },
-                ) {
-                    EditButton("Edit reservation at ${r.clubName}") { onEditReservation(r.id) }
-                }
+                ReservationCard(item.reservation, item.address.ifBlank { null }) { onEditReservation(item.reservation.id) }
             }
 
             item { SectionTitle("My Collection") }
@@ -276,7 +263,6 @@ private fun AddNewsCard(onClick: () -> Unit, modifier: Modifier) {
     Card(
         onClick,
         modifier.height(160.dp),
-        shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
     ) {
         Column(
@@ -304,7 +290,6 @@ private fun NewsCard(news: News, onClick: () -> Unit, modifier: Modifier) {
     Card(
         onClick,
         modifier.height(160.dp),
-        shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest),
     ) {
         Box(Modifier.fillMaxSize()) {
@@ -338,17 +323,6 @@ private fun NewsCard(news: News, onClick: () -> Unit, modifier: Modifier) {
             }
         }
     }
-}
-
-private val dayFormat = DateTimeFormatter.ofPattern("EEE, MMM d")
-private val timeFormat = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
-
-private fun reservationTime(start: Timestamp?, end: Timestamp?, table: Int): String {
-    val zone = ZoneId.systemDefault()
-    val from = start?.toDate()?.toInstant()?.atZone(zone) ?: return "Table $table"
-    val to = end?.toDate()?.toInstant()?.atZone(zone)
-    val hours = if (to == null) timeFormat.format(from) else "${timeFormat.format(from)} - ${timeFormat.format(to)}"
-    return "${dayFormat.format(from)}   $hours   Table $table"
 }
 
 private fun productStatus(item: ProductItem): String =
