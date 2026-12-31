@@ -36,6 +36,8 @@ import cz.cvut.fel.dcgi.pan.boardgameclub.news.NewsRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.news.NotificationsViewModel
 import cz.cvut.fel.dcgi.pan.boardgameclub.photos.FirebasePhotoRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.photos.PhotoRepository
+import cz.cvut.fel.dcgi.pan.boardgameclub.push.FirebasePushRepository
+import cz.cvut.fel.dcgi.pan.boardgameclub.push.PushRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.reservations.EditReservationViewModel
 import cz.cvut.fel.dcgi.pan.boardgameclub.reservations.FirestoreReservationRepository
 import cz.cvut.fel.dcgi.pan.boardgameclub.reservations.ReservationRepository
@@ -55,9 +57,10 @@ val appModule = module {
     single<PurchaseRepository> { FirestorePurchaseRepository() }
     single<NewsRepository> { FirestoreNewsRepository() }
     single<PhotoRepository> { FirebasePhotoRepository(androidContext()) }
+    single<PushRepository> { FirebasePushRepository() }
     single { SeedRepository() }
 
-    viewModel { AuthViewModel(get(), get()) }
+    viewModel { AuthViewModel(get(), get(), get()) }
     viewModel { AccountViewModel(get()) }
     viewModel { AccountDetailsViewModel(get()) }
     viewModel { GamesViewModel(get(), get()) }

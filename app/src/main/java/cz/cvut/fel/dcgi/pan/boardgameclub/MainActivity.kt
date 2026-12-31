@@ -38,6 +38,7 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.navDeepLink
 import androidx.navigation.compose.rememberNavController
 import com.google.firebase.FirebaseApp
 import cz.cvut.fel.dcgi.pan.boardgameclub.account.AccountDetailsScreen
@@ -59,6 +60,8 @@ import cz.cvut.fel.dcgi.pan.boardgameclub.news.HomeScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.news.NewsDetailScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.news.NewsEditScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.news.NotificationsScreen
+import cz.cvut.fel.dcgi.pan.boardgameclub.push.Notifications
+import cz.cvut.fel.dcgi.pan.boardgameclub.push.rememberNotificationPermission
 import cz.cvut.fel.dcgi.pan.boardgameclub.reservations.EditReservationScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.reservations.ReserveScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.ClubTopBar
@@ -116,6 +119,8 @@ private fun ClubNavigation(authVm: AuthViewModel) {
     val backStack by navController.currentBackStackEntryAsState()
     val profile by authVm.profile.collectAsStateWithLifecycle()
 
+    val askForNotifications = rememberNotificationPermission()
+
     var selected by rememberSaveable { mutableIntStateOf(0) }
     val current = topLevel.indexOfFirst { backStack?.destination?.hasRoute(it.route::class) == true }
     SideEffect { if (current >= 0) selected = current }
@@ -125,7 +130,10 @@ private fun ClubNavigation(authVm: AuthViewModel) {
             profile = profile,
             onAccount = { navController.navigate(AccountRoute) { launchSingleTop = true } },
             onCart = { navController.navigate(CartRoute) { launchSingleTop = true } },
-            onNotifications = { navController.navigate(NotificationsRoute) { launchSingleTop = true } },
+            onNotifications = {
+                askForNotifications()
+                navController.navigate(NotificationsRoute) { launchSingleTop = true }
+            },
             cartOpen = backStack?.destination?.hasRoute(CartRoute::class) == true,
             notificationsOpen = backStack?.destination?.hasRoute(NotificationsRoute::class) == true,
             onBack = if (back) ({ navController.popBackStack() }) else null,
@@ -171,10 +179,10 @@ private fun ClubNavigation(authVm: AuthViewModel) {
                 GamesScreen(authVm, tabBar, onOpen = { navController.navigate(GameDetailRoute(it)) })
             }
 
-            composable<GameDetailRoute> {
+            composable<GameDetailRoute>(deepLinks = listOf(navDeepLink<GameDetailRoute>("${Notifications.LINK}game"))) {
                 GameDetailScreen(authVm, detailBar, onOpenMap = { navController.navigate(MapRoute(it)) })
             }
-            composable<EventDetailRoute> {
+            composable<EventDetailRoute>(deepLinks = listOf(navDeepLink<EventDetailRoute>("${Notifications.LINK}event"))) {
                 EventDetailScreen(
                     detailBar,
                     onOpenMap = { navController.navigate(MapRoute(it)) },
@@ -206,7 +214,7 @@ private fun ClubNavigation(authVm: AuthViewModel) {
             composable<CartRoute> {
                 CartScreen(detailBar, onOpen = { navController.navigate(ListingDetailRoute(it)) })
             }
-            composable<SalesRoute> {
+            composable<SalesRoute>(deepLinks = listOf(navDeepLink { uriPattern = "${Notifications.LINK}sales/{listingId}" })) {
                 SalesScreen(detailBar, onOpen = { navController.navigate(ListingDetailRoute(it)) })
             }
             composable<NotificationsRoute> { NotificationsScreen(detailBar) }
