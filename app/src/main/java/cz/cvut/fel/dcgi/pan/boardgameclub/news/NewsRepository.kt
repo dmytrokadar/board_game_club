@@ -18,6 +18,8 @@ data class AppNotification(
     @DocumentId val id: String = "",
     val title: String = "",
     val body: String = "",
+    val targetRoute: String = "",
+    val targetId: String = "",
     val createdAt: Timestamp? = null,
     val read: Boolean = false,
 )

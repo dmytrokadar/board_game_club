@@ -56,10 +56,12 @@ import cz.cvut.fel.dcgi.pan.boardgameclub.market.ListingDetailScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.market.ListingEditScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.market.MarketScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.market.SalesScreen
+import cz.cvut.fel.dcgi.pan.boardgameclub.news.AppNotification
 import cz.cvut.fel.dcgi.pan.boardgameclub.news.HomeScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.news.NewsDetailScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.news.NewsEditScreen
 import cz.cvut.fel.dcgi.pan.boardgameclub.news.NotificationsScreen
+import cz.cvut.fel.dcgi.pan.boardgameclub.news.NotificationsViewModel
 import cz.cvut.fel.dcgi.pan.boardgameclub.push.Notifications
 import cz.cvut.fel.dcgi.pan.boardgameclub.push.rememberNotificationPermission
 import cz.cvut.fel.dcgi.pan.boardgameclub.reservations.EditReservationScreen
@@ -103,6 +105,13 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+private fun AppNotification.target(): Any? = when (targetRoute) {
+    "event" -> EventDetailRoute(targetId)
+    "sales" -> SalesRoute
+    "game" -> GameDetailRoute(targetId)
+    else -> null
+}
+
 @Composable
 private fun ClubRoot(authVm: AuthViewModel = koinViewModel()) {
     val auth by authVm.authState.collectAsStateWithLifecycle()
@@ -114,10 +123,11 @@ private fun ClubRoot(authVm: AuthViewModel = koinViewModel()) {
 }
 
 @Composable
-private fun ClubNavigation(authVm: AuthViewModel) {
+private fun ClubNavigation(authVm: AuthViewModel, notificationsVm: NotificationsViewModel = koinViewModel()) {
     val navController = rememberNavController()
     val backStack by navController.currentBackStackEntryAsState()
     val profile by authVm.profile.collectAsStateWithLifecycle()
+    val unread by notificationsVm.unread.collectAsStateWithLifecycle()
 
     val askForNotifications = rememberNotificationPermission()
 
@@ -136,6 +146,7 @@ private fun ClubNavigation(authVm: AuthViewModel) {
             },
             cartOpen = backStack?.destination?.hasRoute(CartRoute::class) == true,
             notificationsOpen = backStack?.destination?.hasRoute(NotificationsRoute::class) == true,
+            unreadNotifications = unread,
             onBack = if (back) ({ navController.popBackStack() }) else null,
         )
     }
@@ -217,7 +228,11 @@ private fun ClubNavigation(authVm: AuthViewModel) {
             composable<SalesRoute>(deepLinks = listOf(navDeepLink { uriPattern = "${Notifications.LINK}sales/{listingId}" })) {
                 SalesScreen(detailBar, onOpen = { navController.navigate(ListingDetailRoute(it)) })
             }
-            composable<NotificationsRoute> { NotificationsScreen(detailBar) }
+            composable<NotificationsRoute> {
+                NotificationsScreen(detailBar, onOpen = { notification ->
+                    notification.target()?.let { navController.navigate(it) }
+                })
+            }
             composable<AccountRoute> {
                 AccountScreen(
                     authVm,
