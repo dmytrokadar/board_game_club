@@ -37,6 +37,7 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun NotificationsScreen(
     topBar: @Composable () -> Unit,
+    onOpen: (AppNotification) -> Unit,
     vm: NotificationsViewModel = koinViewModel(),
 ) {
     val snackbar = remember { SnackbarHostState() }
@@ -44,7 +45,10 @@ fun NotificationsScreen(
 
     LaunchedEffect(Unit) { vm.messages.collect { snackbar.showSnackbar(it) } }
 
-    NotificationsContent(notifications, snackbar, topBar, onOpen = vm::open)
+    NotificationsContent(notifications, snackbar, topBar, onOpen = {
+        vm.open(it)
+        onOpen(it)
+    })
 }
 
 @Composable

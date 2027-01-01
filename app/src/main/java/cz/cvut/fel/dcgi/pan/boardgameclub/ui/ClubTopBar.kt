@@ -44,6 +44,7 @@ fun ClubTopBar(
     onNotifications: () -> Unit,
     cartOpen: Boolean,
     notificationsOpen: Boolean,
+    unreadNotifications: Int,
     onBack: (() -> Unit)? = null,
 ) {
     Row(
@@ -83,7 +84,11 @@ fun ClubTopBar(
                 Icon(Icons.Outlined.ShoppingCart, "Cart, $cartCount items")
             }
         }
-        BarButton(notificationsOpen, onNotifications) { Icon(Icons.Outlined.Notifications, "Notifications") }
+        BarButton(notificationsOpen, onNotifications) {
+            BadgedBox(badge = { if (unreadNotifications > 0) Badge { Text("$unreadNotifications") } }) {
+                Icon(Icons.Outlined.Notifications, "Notifications, $unreadNotifications unread")
+            }
+        }
     }
 }
 

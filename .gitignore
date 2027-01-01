@@ -13,6 +13,11 @@ secrets.properties
 *.jks
 *.keystore
 
+functions/node_modules/
+.firebase/
+firebase-debug.log
+firestore-debug.log
+
 *.fig
 
 D1_Board_Game_Club.pdf

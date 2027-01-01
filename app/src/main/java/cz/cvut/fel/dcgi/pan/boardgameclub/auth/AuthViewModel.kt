@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cz.cvut.fel.dcgi.pan.boardgameclub.account.UserProfile
 import cz.cvut.fel.dcgi.pan.boardgameclub.account.UserRepository
+import cz.cvut.fel.dcgi.pan.boardgameclub.push.PushRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -15,6 +16,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 data class LoginState(
     val createAccount: Boolean = false,
@@ -23,10 +25,13 @@ data class LoginState(
     val info: String? = null,
 )
 
+private const val UNREGISTER_TIMEOUT_MS = 3000L
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class AuthViewModel(
     private val repository: AuthRepository,
     private val users: UserRepository,
+    private val push: PushRepository,
 ) : ViewModel() {
     val authState: StateFlow<AuthState> =
         repository.authState.stateIn(viewModelScope, SharingStarted.Eagerly, AuthState.Loading)
@@ -45,6 +50,7 @@ class AuthViewModel(
             authState.collect { state ->
                 if (state is AuthState.SignedIn) {
                     runCatching { users.ensureProfile(state.uid, state.email) }
+                    launch { runCatching { push.register(state.uid) } }
                 }
             }
         }
@@ -64,8 +70,12 @@ class AuthViewModel(
     }
 
     fun signOut() {
-        repository.signOut()
-        _login.value = LoginState()
+        val user = authState.value as? AuthState.SignedIn ?: return
+        viewModelScope.launch {
+            withTimeoutOrNull(UNREGISTER_TIMEOUT_MS) { runCatching { push.unregister(user.uid) } }
+            repository.signOut()
+            _login.value = LoginState()
+        }
     }
 
     private fun run(block: suspend () -> Unit) {

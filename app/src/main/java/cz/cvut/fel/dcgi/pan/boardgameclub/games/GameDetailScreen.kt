@@ -47,6 +47,7 @@ import cz.cvut.fel.dcgi.pan.boardgameclub.auth.AuthViewModel
 import cz.cvut.fel.dcgi.pan.boardgameclub.clubs.Club
 import cz.cvut.fel.dcgi.pan.boardgameclub.clubs.OPENING_HOURS
 import cz.cvut.fel.dcgi.pan.boardgameclub.data.toLocalDateTime
+import cz.cvut.fel.dcgi.pan.boardgameclub.push.rememberNotificationPermission
 import cz.cvut.fel.dcgi.pan.boardgameclub.reservations.Choice
 import cz.cvut.fel.dcgi.pan.boardgameclub.reservations.ChoiceDialog
 import cz.cvut.fel.dcgi.pan.boardgameclub.ui.ClubCard
@@ -74,6 +75,8 @@ fun GameDetailScreen(
     val saving by vm.saving.collectAsStateWithLifecycle()
     val profile by authVm.profile.collectAsStateWithLifecycle()
 
+    val askForNotifications = rememberNotificationPermission()
+
     LaunchedEffect(Unit) { vm.messages.collect { snackbar.showSnackbar(it) } }
 
     GameDetailContent(
@@ -83,7 +86,10 @@ fun GameDetailScreen(
         snackbar = snackbar,
         topBar = topBar,
         onFavourite = { favourite -> profile?.let { vm.setFavorite(it.uid, favourite) } },
-        onBorrow = vm::borrow,
+        onBorrow = { clubId ->
+            askForNotifications()
+            vm.borrow(clubId)
+        },
         onCancelPickup = vm::cancelPickup,
         onOpenMap = onOpenMap,
     )

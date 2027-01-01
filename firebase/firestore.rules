@@ -17,6 +17,10 @@ service cloud.firestore {
       match /notifications/{id} {
         allow read, update: if me() == uid;
       }
+
+      match /devices/{id} {
+        allow read, write: if me() == uid;
+      }
     }
 
     match /clubs/{id} { allow read: if signedIn(); allow write: if admin(); }
